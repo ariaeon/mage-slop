@@ -1,0 +1,6 @@
+label:   slop_apl-5t300fixed
+profile: specs/mage_arcane/spellslinger/apl/slop_apl.simc
+options: iterations=10000 target_error=0.1 threads=10 optimal_raid=1 external_buffs.pool= desired_targets=5 max_time=300 vary_combat_length=0
+simc:    simc/engine/simc
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR (hotfix 2026-12-08/71330, git build midnight 99d9e8f)
+DPS=1324657.2463553054 DPS-Error=1315.9873940021155/0.10% DPS-Range=189210.52026116347/14.28%

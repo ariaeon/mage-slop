@@ -1,0 +1,6 @@
+label:   loop22-on-ppobin-1t300
+profile: apl/S3_Arcane_Spellslinger_Loop22.simc
+options: iterations=10000 target_error=0.1 threads=10 optimal_raid=1 external_buffs.pool=
+simc:    simc-ppo/engine/simc
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR (hotfix 2026-12-08/71330)
+DPS=283020.30226354516 DPS-Error=281.418332263751/0.10% DPS-Range=51881.62427201054/18.33%

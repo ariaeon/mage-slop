@@ -1,0 +1,6 @@
+label:   ppo-final-5t300
+profile: ppo/train_profile.simc
+options: iterations=10000 target_error=0.1 threads=10 optimal_raid=1 external_buffs.pool= policy=ppo/run_5t120/policy_final_frozen_r299.txt desired_targets=5
+simc:    simc-ppo/engine/simc
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR (hotfix 2026-12-08/71330)
+DPS=1194094.6396246967 DPS-Error=1192.438016892168/0.10% DPS-Range=188090.03637550154/15.75%

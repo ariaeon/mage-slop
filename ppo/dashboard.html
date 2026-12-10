@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PPO training</title>
+<style>
+  :root { --bg:#0d0b1a; --panel:#17142b; --ink:#ece9ff; --dim:#9a93c9; --arcane:#b57cff; --glow:#e2c6ff; --apl:#ffb84d; --rand:#5d5880; --good:#6ee7a8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 70% -10%, #2a1d55 0%, var(--bg) 60%); color:var(--ink);
+         font:15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; min-height:100vh; padding:28px 36px; }
+  .head { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:2px; }
+  .head select { background:#231f40; color:var(--ink); border:1px solid #3a3466; border-radius:6px; padding:4px 8px; font:inherit; font-size:13px; cursor:pointer; }
+  h1 { margin:0; font-size:22px; font-weight:650; letter-spacing:.2px; }
+  .sub { color:var(--dim); margin-bottom:22px; font-size:13px; }
+  .stats { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin-bottom:18px; }
+  .card { background:var(--panel); border:1px solid #2b2650; border-radius:12px; padding:14px 16px; }
+  .label { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.8px; }
+  .big { font-size:30px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:4px; }
+  .big.arcane { color:var(--glow); text-shadow:0 0 18px rgba(181,124,255,.55); }
+  .delta { font-size:13px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .chart { background:var(--panel); border:1px solid #2b2650; border-radius:12px; padding:10px 8px 4px; }
+  svg text { fill:var(--dim); font-size:11px; font-variant-numeric:tabular-nums; }
+  .legend { display:flex; gap:18px; color:var(--dim); font-size:12px; margin:8px 12px 6px; }
+  .sw { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:6px; }
+  .foot { color:var(--dim); font-size:12px; margin-top:12px; }
+  .pulse { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--good); margin-right:6px; animation:p 1.6s infinite; }
+  .pulse.done { background:var(--dim); animation:none; }
+  @keyframes p { 0%,100% { opacity:1 } 50% { opacity:.25 } }
+  /* cast timeline */
+  h2 { font-size:17px; font-weight:650; margin:30px 0 2px; }
+  .tlbar { display:flex; align-items:center; gap:16px; color:var(--dim); font-size:12px; margin:8px 0 10px; flex-wrap:wrap; }
+  .tlbar button { background:#231f40; color:var(--ink); border:1px solid #3a3466; border-radius:6px; padding:3px 10px; cursor:pointer; font:inherit; }
+  .tlbar button:hover { border-color:var(--arcane); }
+  .tl { display:flex; background:var(--panel); border:1px solid #2b2650; border-radius:12px; overflow:hidden; }
+  .tl-labels { flex:0 0 clamp(110px, 22vw, 190px); min-width:0; border-right:1px solid #2b2650; }
+  .tl-scroll { flex:1; min-width:0; overflow-x:auto; position:relative; }
+  .tl-inner { position:relative; }
+  .row { height:24px; border-bottom:1px solid #201c3a; position:relative; }
+  .row.tall { height:54px; } .row.mid { height:34px; } .row.ruler { height:26px; background:#120f24; }
+  .row.sep { border-bottom:1px solid #3a3466; }
+  .tl-labels .row { display:flex; align-items:center; padding:0 12px; font-size:12px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tl-labels .row .dot { width:9px; height:9px; border-radius:2px; margin-right:8px; flex:none; }
+  .tl-labels .row.group { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.8px; }
+  .cast { position:absolute; top:4px; height:15px; border-radius:3px; min-width:3px; }
+  .cast.instant { width:9px !important; margin-left:-4px; transform:rotate(45deg) scale(.72); border-radius:1px; }
+  .cast.early { opacity:.55; outline:1.5px solid var(--apl); outline-offset:1px; }
+  .stk { position:absolute; top:-1px; margin-left:7px; font-size:9px; color:var(--dim); pointer-events:none; font-variant-numeric:tabular-nums; }
+  .stk.early { color:var(--apl); }
+  .cast.channel { background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 2px, transparent 2px 8px); }
+  .buff { position:absolute; top:5px; height:13px; border-radius:3px; opacity:.85; font-size:10px; line-height:13px; color:#0d0b1a; padding-left:3px; overflow:hidden; white-space:nowrap; }
+  .tick { position:absolute; top:0; bottom:0; border-left:1px solid #2b2650; }
+  .tick span { position:absolute; top:6px; left:4px; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .win { position:absolute; top:0; bottom:0; pointer-events:none; }
+  .cursor { position:absolute; top:0; bottom:0; width:1px; background:rgba(226,198,255,.6); pointer-events:none; display:none; }
+  .tip { position:fixed; z-index:9; pointer-events:none; background:#0d0b1aee; border:1px solid #3a3466; border-radius:8px; padding:8px 10px; font-size:12px; display:none; max-width:280px; }
+  @media (max-width:600px) { body { padding:18px 14px; } .stats { grid-template-columns:repeat(2, minmax(0,1fr)); } .tl-labels .row { padding:0 6px; font-size:11px; } .tl-labels .row .dot { margin-right:5px; } }
+  .view-training .timeline, .view-timeline .training, .view-timeline #sub, .view-timeline .timeline > h2 { display:none; }
+  .embed body { background:transparent; padding:0; min-height:0; } .embed .head { display:none; }
+  .tip b { color:var(--glow); } .tip .k { color:var(--dim); }
+</style>
+</head>
+<body>
+<div class="head"><h1>PPO training</h1><select id="runsel" title="training run"></select></div>
+<div class="sub" id="sub">5 targets · 2 min · S3 PTR gear · reinforcement learning (PPO)</div>
+
+<div class="training">
+<div class="stats">
+  <div class="card"><div class="label">Round</div><div class="big" id="round">–</div><div class="delta" id="speed"></div></div>
+  <div class="card"><div class="label">Policy DPS (this round)</div><div class="big arcane" id="dps">–</div><div class="delta" id="dpsd"></div></div>
+  <div class="card"><div class="label">vs <span class="aplname">Loop22</span> APL</div><div class="big" id="vsapl">–</div><div class="delta" id="apllbl"></div></div>
+  <div class="card"><div class="label">Randomness left</div><div class="big" id="ent">–</div><div class="delta">entropy · falls as it commits to a rotation</div></div>
+</div>
+
+<div class="chart">
+  <div class="legend">
+    <span><span class="sw" style="background:var(--arcane)"></span>Policy DPS per round (±2 SE band)</span>
+    <span><span class="sw" style="background:var(--apl)"></span><span class="aplname">Loop22</span> APL</span>
+    <span><span class="sw" style="background:var(--rand)"></span>Random button mashing (round 0)</span>
+  </div>
+  <svg id="svg" viewBox="0 0 1000 420" width="100%" preserveAspectRatio="none"></svg>
+</div>
+<div class="foot"><span class="pulse" id="pulse"></span><span id="status">waiting for data…</span> · DPS = damage per fight ÷ <span id="fightlen">120</span> s, from the trainer's log.csv. Training DPS comes from a slightly random version of the policy, so the final policy will do a bit better.</div>
+</div>
+
+<div class="timeline">
+<h2>Best fight: every cast, second by second</h2>
+<div class="sub" id="tlsub" style="margin-bottom:0">loading…</div>
+<div class="tlbar">
+  <span>Zoom <button id="zout">−</button> <button id="zin">+</button> <button id="zfit">fit</button></span>
+  <label><input type="checkbox" id="allbuffs"> show all buffs</label>
+  <span><span class="sw" style="background:rgba(255,184,77,.5)"></span>Arcane Surge window</span>
+  <span><span class="sw" style="background:rgba(181,124,255,.6)"></span>Touch of the Magi window</span>
+  <span>◆ instant · bar = cast time · striped = channel · <span style="color:var(--apl)">◇ early Barrage</span> (number = salvo stacks spent)</span>
+</div>
+<div class="tl" id="tl"><div class="tl-labels" id="tll"></div><div class="tl-scroll" id="tls"><div class="tl-inner" id="tli"></div></div></div>
+<div class="tip" id="tip"></div>
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+// URL options (the spec viewer sets all of them; standalone, they come from the run name):
+//   run=<folder with log.csv>  targets=  fight=<s>  apl=<baseline DPS>  aplname=  rounds=<planned total>
+//   out=<trainer stdout>  timeline=<json>  embed=1 (no header, for an iframe)
+//   view=training | timeline  (only that half; the spec viewer shows them as separate sections)
+const RUN = Q.get("run") || "run_5t120";
+// Scenario from the run name: run_<targets>t<seconds>[anything]
+const SCEN = (RUN.match(/run_(\d+)t(\d+)/) || [0, 5, 120]).slice(1).map(Number);
+const TARGETS = +(Q.get("targets") || SCEN[0]);
+const FIGHT = +(Q.get("fight") || SCEN[1]);
+const APL_BASE = { "5t120": 1481076, "1t300": 287280, "5t300": 1282143 };   // Loop22 DPS per scenario (fixed-length fights)
+const APL = +(Q.get("apl") || APL_BASE[`${TARGETS}t${FIGHT}`] || 0) || null;
+const APLNAME = Q.get("aplname") || "Loop22";
+const OUT = Q.get("out") || `${RUN}.out`;
+const TIMELINE = Q.get("timeline") || `timeline/${RUN}.json`;
+const PLANNED = +Q.get("rounds") || null;
+if (Q.get("embed")) document.documentElement.classList.add("embed");
+const VIEW = Q.get("view") || "";
+if (VIEW) document.documentElement.classList.add("view-" + VIEW);
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const svg = document.getElementById("svg");
+let lastRows = 0, lastChange = Date.now();
+
+function parse(text) {
+  const [head, ...lines] = text.trim().split("\n");
+  const cols = head.split(",");
+  return lines.filter(Boolean).map(l => { const v = l.split(","); const o = {}; cols.forEach((c,i) => o[c] = +v[i]); return o; });
+}
+
+let TOTAL = PLANNED;   // rounds incl. round 0; known for sure once the run is done
+function draw(rows, randomDps) {
+  const W = 1000, H = 420, L = 70, R = 18, T = 14, B = 34;
+  const xs = rows.map(r => r.round), ys = rows.map(r => r.mean_return / FIGHT);
+  const maxRound = TOTAL ? Math.max(TOTAL - 1, ...xs) : Math.max(50, Math.ceil(Math.max(...xs) * 1.1 / 50) * 50);
+  const refs = APL ? [APL] : [];
+  let lo = Math.min(randomDps ?? ys[0], ...ys, ...refs) * 0.97, hi = Math.max(...ys, ...refs) * 1.015;
+  const X = r => L + (r / maxRound) * (W - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  let s = "";
+  // grid
+  const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4)));
+  const nice = [1,2,2.5,5,10].map(k => k*step).find(k => (hi - lo) / k <= 6);
+  for (let v = Math.ceil(lo / nice) * nice; v <= hi; v += nice)
+    s += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b2650"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${(v/1e6).toFixed(2)}M</text>`;
+  for (let r = 0; r <= maxRound; r += 50)
+    s += `<text x="${X(r)}" y="${H-12}" text-anchor="middle">${r}</text>`;
+  s += `<text x="${W-R}" y="${H-12}" text-anchor="end" style="fill:#6e68a0">round →</text>`;
+  // reference lines
+  if (randomDps) s += `<line x1="${L}" x2="${W-R}" y1="${Y(randomDps)}" y2="${Y(randomDps)}" stroke="var(--rand)" stroke-dasharray="4 5"/>`;
+  if (APL) s += `<line x1="${L}" x2="${W-R}" y1="${Y(APL)}" y2="${Y(APL)}" stroke="var(--apl)" stroke-width="2" stroke-dasharray="8 5"/>`;
+  // band + line
+  const up = rows.map(r => `${X(r.round)},${Y((r.mean_return + 2*r.return_stderr)/FIGHT)}`);
+  const dn = rows.map(r => `${X(r.round)},${Y((r.mean_return - 2*r.return_stderr)/FIGHT)}`).reverse();
+  s += `<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b57cff" stop-opacity=".35"/><stop offset="1" stop-color="#b57cff" stop-opacity=".08"/></linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  s += `<polygon points="${up.concat(dn).join(" ")}" fill="url(#g)"/>`;
+  s += `<polyline points="${rows.map(r => `${X(r.round)},${Y(r.mean_return/FIGHT)}`).join(" ")}" fill="none" stroke="var(--arcane)" stroke-width="2.5" filter="url(#glow)" stroke-linejoin="round"/>`;
+  const last = rows[rows.length - 1];
+  s += `<circle cx="${X(last.round)}" cy="${Y(last.mean_return/FIGHT)}" r="5" fill="var(--glow)" filter="url(#glow)"/>`;
+  // first crossing of the APL line
+  const cross = APL && rows.find(r => r.mean_return / FIGHT > APL);
+  if (cross) s += `<circle cx="${X(cross.round)}" cy="${Y(APL)}" r="4" fill="var(--apl)"/><text x="${X(cross.round)+8}" y="${Y(APL)-8}" style="fill:var(--apl)">passed the APL at round ${cross.round}</text>`;
+  svg.innerHTML = s;
+}
+
+async function tick() {
+  try {
+    const [log, out] = await Promise.all([
+      fetch(`${RUN}/log.csv?${Date.now()}`).then(r => r.ok ? r.text() : ""),
+      fetch(`${OUT}?${Date.now()}`).then(r => r.ok ? r.text() : ""),
+    ]);
+    const finalPolicy = await fetch(`${RUN}/policy_final.txt`, { method: "HEAD" }).then(r => r.ok, () => false);
+    const m = out.match(/round 0: .*mean return ([\d.e+]+)/);
+    const randomDps = m ? +m[1] / FIGHT : null;
+    if (!log) { document.getElementById("status").textContent = "no log.csv yet"; return; }
+    const rows = parse(log);
+    if (!rows.length) return;
+    if (rows.length !== lastRows) { lastRows = rows.length; lastChange = Date.now(); }
+    const last = rows[rows.length - 1], prev = rows[Math.max(0, rows.length - 11)];
+    const dps = last.mean_return / FIGHT;
+    const done = finalPolicy || /wrote .*policy_final/.test(out);
+    if (done) TOTAL = last.round + 1;    // rounds are numbered from 0 (the random one)
+    document.getElementById("round").textContent = TOTAL ? `${last.round + 1} / ${TOTAL}` : `${last.round + 1}`;
+    document.getElementById("speed").textContent = `${last.seconds.toFixed(1)} s per round`;
+    document.getElementById("dps").textContent = fmt(dps);
+    const d10 = dps - prev.mean_return / FIGHT;
+    document.getElementById("dpsd").innerHTML = `<span style="color:${d10 >= 0 ? "var(--good)" : "#ff7a7a"}">${d10 >= 0 ? "▲" : "▼"} ${fmt(Math.abs(d10))}</span> over the last 10 rounds`;
+    const el = document.getElementById("vsapl");
+    if (APL) { const vs = (dps / APL - 1) * 100;
+      el.textContent = `${vs >= 0 ? "+" : ""}${vs.toFixed(2)}%`; el.style.color = vs >= 0 ? "var(--good)" : "var(--apl)"; }
+    document.getElementById("ent").textContent = last.entropy.toFixed(3);
+    document.getElementById("pulse").className = "pulse" + (done ? " done" : "");
+    document.getElementById("status").textContent = done ? "training finished" :
+      (Date.now() - lastChange > 60000 ? "no new round for a minute – stalled?" : "training live, refreshes every 3 s");
+    draw(rows, randomDps);
+  } catch (e) { document.getElementById("status").textContent = "error: " + e.message; }
+}
+document.getElementById("apllbl").innerHTML = APL ? `APL: ${fmt(APL)} DPS` : `no ${APLNAME} number for this scenario yet · add <code>&amp;apl=</code> to the URL`;
+document.querySelectorAll(".aplname").forEach(e => e.textContent = APLNAME);
+document.getElementById("sub").textContent = `${TARGETS} target${TARGETS > 1 ? "s" : ""} · ${FIGHT % 60 ? FIGHT + " s" : FIGHT / 60 + " min"} · S3 PTR gear · reinforcement learning (PPO)`;
+document.getElementById("fightlen").textContent = FIGHT;
+document.title = `PPO training – ${RUN.replace(/^.*\//, "").replace("run_", "")}`;
+// run picker: every run_* folder in the server's listing of ppo/
+if (!Q.get("embed")) fetch("./").then(r => r.text()).then(html => {
+  const runs = [...new Set([...html.matchAll(/href="(run_[^"/]+)\/"/g)].map(m => m[1]))].sort();
+  if (!runs.includes(RUN)) runs.push(RUN);
+  const sel = document.getElementById("runsel");
+  sel.innerHTML = runs.map(r => { const m = r.match(/run_(\d+)t(\d+)/);
+    return `<option value="${r}"${r === RUN ? " selected" : ""}>${m ? `${m[1]} target${m[1] > 1 ? "s" : ""} · ${m[2] % 60 ? m[2] + " s" : m[2] / 60 + " min"}` : r} (${r})</option>`; }).join("");
+  sel.onchange = () => { location.search = "?run=" + encodeURIComponent(sel.value); };
+});
+if (VIEW !== "timeline") { tick(); setInterval(tick, 3000); }
+
+// ---------- cast timeline (timeline/<run>.json, made by timeline/make_timeline.py) ----------
+const COLORS = { arcane_blast:"#d58bff", arcane_missiles:"#7fb8ff", arcane_barrage:"#ff7ad9", arcane_orb:"#9d7bff",
+  prismatic_bolt:"#6ee7d8", touch_of_the_magi:"#b57cff", arcane_surge:"#ffb84d", evocation:"#8fd3ff",
+  presence_of_mind:"#c9b8ff", use_item_sliver_of_resonating_echoes:"#6ee7a8", potion:"#ffd36e", mirror_image:"#a9b6d8",
+  arcane_salvo:"#e2c6ff", arcane_charge:"#b57cff", clearcasting:"#7fb8ff", overpowered_missiles:"#9fc8ff",
+  intuition:"#ffd36e", void_focus:"#c39bff", bloodlust:"#ff8a6e", lights_potential:"#ffd36e",
+  sliver_of_resonating_echoes:"#6ee7a8" };
+const KEY_BUFFS = ["clearcasting","touch_of_the_magi","arcane_surge","overpowered_missiles","prismatic_bolt","intuition",
+  "void_focus","bloodlust","lights_potential","sliver_of_resonating_echoes"];
+const nice = s => s.replace(/^use_item_/, "").split("_").map(w => w === "of" || w === "the" ? w : w[0].toUpperCase() + w.slice(1)).join(" ");
+const mmss = t => `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,"0")}`;
+let TL = null, PPS = 0;
+const $ = id => document.getElementById(id);
+
+function segments(pts, end) {   // change points -> [start, end, stacks] while stacks > 0
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const [t, s] = pts[i], t1 = i + 1 < pts.length ? pts[i+1][0] : end;
+    if (s > 0 && t1 > t) out.push([t, t1, s]);
+  }
+  return out;
+}
+function stackAt(pts, t) { let s = 0; for (const p of pts) { if (p[0] > t) break; s = p[1]; } return s; }
+
+function drawTimeline() {
+  const d = TL, len = d.length, W = len * PPS;
+  const labels = [], rows = [];
+  const add = (label, html, cls = "", color) => {
+    labels.push(`<div class="row ${cls}">${color ? `<span class="dot" style="background:${color}"></span>` : ""}${label}</div>`);
+    rows.push(`<div class="row ${cls}">${html}</div>`);
+  };
+  // ruler
+  const step = PPS > 40 ? 1 : PPS > 14 ? 5 : 10;
+  let ruler = "";
+  for (let t = 0; t <= len; t += step) ruler += `<div class="tick" style="left:${t*PPS}px">${t % (step*(step===1?5:1)) === 0 ? `<span>${mmss(t).replace(/\.0$/,"")}</span>` : ""}</div>`;
+  add("", ruler, "ruler");
+  // stack graphs
+  const graph = (name, max, hgt, lines) => {
+    const pts = d.buffs[name] || [];
+    const Y = v => hgt - 3 - (v / max) * (hgt - 8);
+    let p = `0,${Y(0)}`, prev = 0;
+    for (const [t, s] of pts) { p += ` ${t*PPS},${Y(prev)} ${t*PPS},${Y(s)}`; prev = s; }
+    p += ` ${W},${Y(prev)}`;
+    let g = `<svg width="${W}" height="${hgt}" style="position:absolute;left:0;top:0">`;
+    for (const v of lines) g += `<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3a3466" stroke-dasharray="3 4"/><text x="4" y="${v === lines[0] && lines.length > 1 ? Y(v)+9 : Y(v)-2}" style="font-size:9px;fill:#6e68a0">${v}</text>`;
+    g += `<polygon points="0,${Y(0)} ${p} ${W},${Y(0)}" fill="${COLORS[name]}" fill-opacity=".18"/><polyline points="${p}" fill="none" stroke="${COLORS[name]}" stroke-width="1.5"/></svg>`;
+    return g;
+  };
+  add("Buffs", "", "group");
+  const salvoMax = Math.max(25, ...(d.buffs.arcane_salvo || []).map(p => p[1]));
+  add("Arcane Salvo stacks", graph("arcane_salvo", salvoMax, 54, [22, 25].filter(v => v <= salvoMax)), "tall", COLORS.arcane_salvo);
+  add("Arcane Charges", graph("arcane_charge", 4, 34, [4]), "mid", COLORS.arcane_charge);
+  const buffNames = $("allbuffs").checked
+    ? Object.keys(d.buffs).filter(b => b !== "arcane_salvo" && b !== "arcane_charge").sort((a, b) => (KEY_BUFFS.indexOf(a) + 1 || 99) - (KEY_BUFFS.indexOf(b) + 1 || 99) || a.localeCompare(b))
+    : KEY_BUFFS.filter(b => d.buffs[b]);
+  buffNames.forEach((b, i) => {
+    const col = COLORS[b] || "#8c84c4";
+    const segs = segments(d.buffs[b], len).map(([a, z, s]) =>
+      `<div class="buff" style="left:${a*PPS}px;width:${Math.max(2,(z-a)*PPS)}px;background:${col}" data-tip="${nice(b)}|${mmss(a)} → ${mmss(z)} (${(z-a).toFixed(1)} s)${s > 1 ? `|${s} stacks` : ""}">${s > 1 && (z-a)*PPS > 12 ? s : ""}</div>`).join("");
+    add(nice(b), segs, i === buffNames.length - 1 ? "sep" : "", col);
+  });
+  // casts
+  add("Casts", "", "group");
+  for (const a of d.abilities) {
+    const cs = d.casts.filter(c => c.a === a);
+    if (!cs.length) continue;
+    const col = COLORS[a] || "#b57cff";
+    const html = cs.map((c, i) => {
+      const dur = c.e - c.s, inst = dur < 0.01, ch = a === "arcane_missiles" || a === "evocation";
+      const at = c.at || {};
+      const sv = at.arcane_salvo ?? 0, bar = a === "arcane_barrage", early = bar && sv < salvoMax;
+      const tip = [`${nice(a)} #${i+1}`,
+        bar ? `Salvo ${sv}/${salvoMax} · ${early ? `early (${salvoMax - sv} short)` : "full"}` : "",
+        `${mmss(c.s)}${inst ? " · instant" : ` → ${mmss(c.e)} · ${ch ? "channel" : "cast"} ${dur.toFixed(2)} s`}`,
+        c.dmg ? `damage ${fmt(c.dmg)}` : "",
+        `salvo ${at.arcane_salvo ?? 0} · charges ${at.arcane_charge ?? 0}${at.clearcasting ? ` · clearcasting ${at.clearcasting}` : ""}`].filter(Boolean).join("|");
+      return `<div class="cast${inst ? " instant" : ""}${ch ? " channel" : ""}${early ? " early" : ""}" style="left:${c.s*PPS}px;width:${Math.max(3, dur*PPS)}px;background:${col}" data-tip="${tip}"></div>`
+        + (bar && (early || PPS >= 30) ? `<div class="stk${early ? " early" : ""}" style="left:${c.s*PPS}px">${sv}</div>` : "");
+    }).join("");
+    add(`${nice(a)} <span style="color:var(--dim);margin-left:6px">${cs.length}</span>`, html, "", col);
+  }
+  // cooldown windows shaded across every row
+  const wins = [["arcane_surge", "rgba(255,184,77,.08)"], ["touch_of_the_magi", "rgba(181,124,255,.13)"]]
+    .flatMap(([b, c]) => segments(d.buffs[b] || [], len).map(([a, z]) => `<div class="win" style="left:${a*PPS}px;width:${(z-a)*PPS}px;background:${c}"></div>`)).join("");
+  $("tll").innerHTML = labels.join("");
+  $("tli").style.width = W + "px";
+  $("tli").innerHTML = wins + rows.join("") + `<div class="cursor" id="cur"></div>`;
+}
+
+function fitZoom() { PPS = Math.max(3, ($("tls").clientWidth - 10) / TL.length); }
+function zoom(f) {
+  const sc = $("tls"), mid = (sc.scrollLeft + sc.clientWidth / 2) / PPS;
+  PPS = Math.min(200, Math.max(3, PPS * f)); drawTimeline();
+  sc.scrollLeft = mid * PPS - sc.clientWidth / 2;
+}
+$("zin").onclick = () => zoom(1.6); $("zout").onclick = () => zoom(1/1.6);
+$("zfit").onclick = () => { fitZoom(); drawTimeline(); };
+$("allbuffs").onchange = () => TL && drawTimeline();
+
+$("tli").addEventListener("mousemove", e => {
+  const r = $("tli").getBoundingClientRect(), x = e.clientX - r.left, t = x / PPS;
+  const cur = $("cur"); cur.style.display = "block"; cur.style.left = x + "px";
+  const tgt = e.target.closest("[data-tip]");
+  const lines = tgt ? tgt.dataset.tip.split("|")
+    : [mmss(Math.max(0, t)), `salvo ${stackAt(TL.buffs.arcane_salvo || [], t)} · charges ${stackAt(TL.buffs.arcane_charge || [], t)}`];
+  const tip = $("tip");
+  tip.innerHTML = `<b>${lines[0]}</b>` + lines.slice(1).map(l => `<div class="k">${l}</div>`).join("");
+  tip.style.display = "block";
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = (e.clientY + 16) + "px";
+});
+$("tli").addEventListener("mouseleave", () => { $("tip").style.display = "none"; $("cur").style.display = "none"; });
+
+if (VIEW !== "training") fetch(`${TIMELINE}?${Date.now()}`).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+  TL = d;
+  $("tlsub").textContent = `Best of ${d.seeds} simulated fights with ${d.source || d.policy}${d.simc ? ` (${d.simc})` : ""} · ${fmt(d.dps)} DPS (median fight ${fmt(d.dps_median)}, worst ${fmt(d.dps_min)}) · ${d.targets} target${d.targets > 1 ? "s" : ""}, ${d.length} s · seed ${d.seed} · made ${d.generated}. Hover a cast for details; drag the scrollbar or zoom in to read single GCDs.`;
+  fitZoom(); PPS = Math.max(PPS, 12); drawTimeline();
+}).catch(() => {
+  $("tlsub").innerHTML = Q.get("embed") ? `No timeline for this scenario yet.`
+    : `No timeline for ${RUN} yet. Make one with <code>python3 ppo/timeline/make_timeline.py ${RUN}</code>.`;
+  $("tl").style.display = "none";
+});
+</script>
+</body>
+</html>

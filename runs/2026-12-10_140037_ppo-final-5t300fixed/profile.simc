@@ -1,0 +1,106 @@
+# SALVO LOOP (Barrage at >=22 Salvo): BiS gear + talents from WCL 4GbRNVgZm1YfHJhA fight 15 (Orb Barrage, no High Voltage).
+# APL changes vs default (see comments above each changed list):
+#   - spellslinger list rewritten as the "salvo loop": build to 25 Salvo (cap, triggers Void Focus), then Barrage.
+#     Builders in order: Arcane Orb if a charge is up, Prismatic Bolt if the proc is up, Missiles on Clearcasting, Blast as filler.
+#   - Touch of the Magi waits for 25 Salvo so the capped Barrage lands inside Touch.
+# Arcane Spellslinger - Season 3 "best available" profile (PTR 12.2.0.71330)
+# All gear is S3 PvE loot at max upgrade: bonus_id 12904 = top S3 track, item level 386.
+# Avoids Mastery where an S3 option without it exists:
+#   - Tier 4pc needs 2 of shoulder/chest/hands, which all have Mastery; chest is the 5th tier piece (no non-Mastery S3 chest at 386).
+#   - Only one S3 ring without Mastery (Band of Scheming Whispers); second ring has Mastery.
+# Trinkets: Sliver of Resonating Echoes (on-use, Mastery+Crit+Haste, 1.5 min) + Harbinger's Eclipsing Onyx (Mastery, Int stacks).
+# Gems/enchants carried over from MID2 profile.
+# APL change vs default: Sliver added to 15ssteroid/steroid trinket variables (otherwise use_items never fires it).
+ptr=1
+
+mage="Arcane_PPO"
+source=default
+spec=arcane
+level=90
+race=void_elf
+role=spell
+position=back
+talents=C4DAAAAAAAAAAAAAAAAAAAAAAMGLzsMzYWYmZoZGDAAADAACYmZmllZmYBAgtxYmZYz2MmxMGjZmhFmZmxMAADAAwMzGAYGAMMzM
+omnium_talents=136822:1/136817:1/136821:1/141201:1
+
+# Default consumables
+potion=lights_potential_2
+flask=flask_of_the_blood_knights_2
+food=silvermoon_parade
+augmentation=void_touched_augment_rune
+temporary_enchant=main_hand:thalassian_phoenix_oil_2
+
+
+# Executed before combat begins. Accepts non-harmful actions only.
+actions.precombat=arcane_intellect
+actions.precombat+=/variable,name=aoe_count,op=set,value=2+(3*talent.spellfire_spheres)
+actions.precombat+=/variable,name=20ssteroid_trinket_equipped,op=set,value=equipped.signet_of_the_priory|equipped.incorporeal_essencegorger|equipped.sealed_chaos_urn|equipped.hex_lords_dooming_idol
+actions.precombat+=/variable,name=15ssteroid_trinket_equipped,op=set,value=equipped.sliver_of_resonating_echoes|equipped.lily_of_the_eternal_weave|equipped.sunblood_amethyst|equipped.astral_gladiators_badge_of_ferocity|equipped.arazs_ritual_forge|equipped.freightrunners_flask|equipped.emberwing_feather|equipped.vaelgors_final_stare|equipped.galactic_gladiators_badge_of_ferocity|equipped.vile_vial_of_volatile_venom|equipped.venomous_gladiators_badge_of_ferocity
+actions.precombat+=/variable,name=12ssteroid_trinket_equipped,op=set,value=equipped.nevermelting_ice_crystal|equipped.ever_collapsing_void_fissure
+actions.precombat+=/variable,name=steroid_trinket_equipped,op=set,value=equipped.sliver_of_resonating_echoes|equipped.lily_of_the_eternal_weave|equipped.sunblood_amethyst|equipped.astral_gladiators_badge_of_ferocity|equipped.arazs_ritual_forge|equipped.freightrunners_flask|equipped.emberwing_feather|equipped.vaelgors_final_stare|equipped.galactic_gladiators_badge_of_ferocity|equipped.nevermelting_ice_crystal|equipped.ever_collapsing_void_fissure|equipped.signet_of_the_priory|equipped.incorporeal_essencegorger|equipped.sealed_chaos_urn|equipped.venomous_gladiators_badge_of_ferocity|equipped.vile_vial_of_volatile_venom|equipped.stormbound_emblem_of_dazar|equipped.hex_lords_dooming_idol
+actions.precombat+=/variable,name=nonsteroid_trinket_equipped,op=set,value=equipped.mereldars_toll|equipped.perfidious_projector|equipped.chaotic_nethergate|equipped.wraps_of_cosmic_madness|equipped.astalors_anguish_agitator|equipped.sethraliss_defiled_relic|equipped.vexhuls_everflowing_gland|equipped.font_of_venomous_rage|equipped.ophidian_bone_whistle|equipped.spiritrending_poison
+actions.precombat+=/variable,name=hex_double_on_use,op=set,value=(equipped.lily_of_the_eternal_weave|equipped.sunblood_amethyst|equipped.astral_gladiators_badge_of_ferocity|equipped.arazs_ritual_forge|equipped.freightrunners_flask|equipped.emberwing_feather|equipped.vaelgors_final_stare|equipped.galactic_gladiators_badge_of_ferocity|equipped.nevermelting_ice_crystal|equipped.ever_collapsing_void_fissure|equipped.signet_of_the_priory|equipped.incorporeal_essencegorger|equipped.sealed_chaos_urn|equipped.venomous_gladiators_badge_of_ferocity|equipped.vile_vial_of_volatile_venom|equipped.stormbound_emblem_of_dazar)&equipped.hex_lords_dooming_idol
+actions.precombat+=/snapshot_stats
+actions.precombat+=/mirror_image
+actions.precombat+=/potion,if=talent.spellfire_spheres
+actions.precombat+=/arcane_surge,if=talent.spellfire_spheres
+actions.precombat+=/arcane_blast
+
+# Executed every time the actor is available.
+actions=counterspell
+actions+=/invoke_external_buff,name=power_infusion,if=(buff.arcane_surge.up&debuff.touch_of_the_magi.up)|(fight_remains<16)
+actions+=/potion,if=cooldown.arcane_surge.ready|fight_remains<35
+actions+=/berserking,if=(buff.arcane_surge.up&debuff.touch_of_the_magi.up)|(fight_remains<13)
+actions+=/blood_fury,if=(buff.arcane_surge.up&debuff.touch_of_the_magi.up)|(fight_remains<9)
+actions+=/fireblood,if=(buff.arcane_surge.up&debuff.touch_of_the_magi.up)|(fight_remains<16)
+actions+=/ancestral_call,if=(buff.arcane_surge.up&debuff.touch_of_the_magi.up)|(fight_remains<16)
+actions+=/use_item,name=font_of_venomous_rage,if=((buff.arcane_surge.down&buff.arcane_soul.down&debuff.touch_of_the_magi.down)|(!potion.liquid_luster&time<5))&(time>25|!variable.steroid_trinket_equipped|equipped.hex_lords_dooming_idol)|fight_remains<30
+actions+=/use_item,name=hex_lords_dooming_idol,if=(buff.hex_lords_doom.stack>(24-(15*equipped.vile_vial_of_volatile_venom))&(cooldown.arcane_surge.ready|buff.arcane_surge.up)&variable.hex_double_on_use)|((cooldown.arcane_surge.ready|buff.arcane_surge.up)&!variable.hex_double_on_use)
+actions+=/use_item,name=stormbound_emblem_of_dazar,if=(cooldown.arcane_surge.remains<2)|cooldown.arcane_surge.ready|(fight_remains<22)
+actions+=/use_items,if=((buff.arcane_surge.up&((variable.12ssteroid_trinket_equipped&debuff.touch_of_the_magi.up)|variable.15ssteroid_trinket_equipped))|(cooldown.arcane_surge.ready&variable.20ssteroid_trinket_equipped))|(fight_remains<13&variable.12ssteroid_trinket_equipped)|(fight_remains<16&variable.15ssteroid_trinket_equipped)|(fight_remains<21&variable.20ssteroid_trinket_equipped)|(variable.nonsteroid_trinket_equipped&((buff.arcane_surge.down&cooldown.arcane_surge.remains>20)|!variable.steroid_trinket_equipped))|fight_remains<((20*variable.steroid_trinket_equipped)+(20*variable.nonsteroid_trinket_equipped)+(10*equipped.hex_lords_dooming_idol))
+actions+=/use_item,name=hex_lords_dooming_idol,if=(fight_remains<(40+(3*variable.nonsteroid_trinket_equipped)+(20*variable.hex_double_on_use)-(15*equipped.vile_vial_of_volatile_venom)))
+actions+=/arcane_barrage,if=fight_remains<gcd.max*2&buff.arcane_charge.stack=4
+actions+=/call_action_list,name=cooldowns
+actions+=/call_action_list,name=spellslinger,if=talent.splintering_sorcery
+actions+=/call_action_list,name=sunfury,if=!talent.splintering_sorcery
+actions+=/arcane_barrage,if=talent.spellfire_spheres&!buff.arcane_surge.up
+
+actions.cooldowns=arcane_orb,if=talent.splintering_sorcery,line_cd=999
+# Touch at capped Salvo, so the next Barrage is a full one inside Touch.
+actions.cooldowns+=/touch_of_the_magi,use_off_gcd=1,if=buff.arcane_salvo.stack>=25&(buff.arcane_surge.up|cooldown.arcane_surge.remains>30)
+actions.cooldowns+=/arcane_surge,if=buff.lustrous_gleam.stack>=2|buff.lustrous_gleam.down
+actions.cooldowns+=/cancel_action,if=action.evocation.channeling&mana.pct>=95
+actions.cooldowns+=/evocation,if=mana.pct<10&buff.arcane_surge.down&debuff.touch_of_the_magi.down&cooldown.arcane_surge.remains>10
+actions.cooldowns+=/presence_of_mind,use_off_gcd=1,if=buff.arcane_charge.stack<1&!buff.prismatic_bolt.up&!cooldown.arcane_orb.ready&!cooldown.arcane_pulse.ready&!cooldown.touch_of_the_magi.ready&(buff.clearcasting.react=0|!talent.high_voltage)&prev_gcd.1.arcane_barrage
+
+# Salvo loop: build to the 25 cap, then spend it with Barrage.
+actions.spellslinger=arcane_barrage,if=buff.arcane_salvo.stack>=22
+actions.spellslinger+=/arcane_orb,if=cooldown.arcane_orb.charges>=1
+actions.spellslinger+=/prismatic_bolt
+actions.spellslinger+=/arcane_missiles,if=buff.clearcasting.react,interrupt_if=tick_time>gcd.remains&(buff.overpowered_missiles.react=0|active_enemies>=variable.aoe_count|!talent.high_voltage),interrupt_global=1,interrupt_immediate=1
+actions.spellslinger+=/arcane_blast
+
+actions.sunfury=arcane_missiles,if=buff.clearcasting.react&buff.arcane_salvo.stack<12,chain=1
+actions.sunfury+=/prismatic_bolt,if=((!set_bonus.midnight_season_2_4pc)|buff.cumulative_power.stack=8)&buff.arcane_soul.down
+actions.sunfury+=/arcane_barrage,if=(buff.arcane_charge.stack=4&(((((cooldown.arcane_orb.charges_fractional>0.95|cooldown.arcane_pulse.charges_fractional>0.95)&active_enemies>=variable.aoe_count)|buff.clearcasting.react)&buff.arcane_salvo.react>=12)|((buff.arcane_surge.remains>gcd.max|buff.arcane_surge.down)&buff.arcane_salvo.react=25)))|buff.arcane_soul.up|(buff.arcane_salvo.react>8&cooldown.touch_of_the_magi.ready)
+actions.sunfury+=/prismatic_bolt
+actions.sunfury+=/arcane_orb,if=buff.arcane_charge.stack<3
+actions.sunfury+=/arcane_pulse,if=active_enemies>=(variable.aoe_count-1)|buff.arcane_charge.stack<1
+actions.sunfury+=/arcane_blast
+
+head=furys_smoldering_hood,id=281865,bonus_id=12904/13668,gem_id=240983,enchant_id=7961
+neck=singing_crystal_torque,id=282500,bonus_id=12904/13668/13987,gem_id=240894/240894
+shoulders=furys_vengeful_breath,id=281863,bonus_id=12904,enchant_id=8031
+back=forgewatchers_grand_shawl,id=282504,bonus_id=12904
+chest=furys_scalewoven_robes,id=281868,bonus_id=12904,enchant_id=7987
+wrists=radiant_batfur_wristwraps,id=282434,bonus_id=12904/13668,gem_id=240894
+hands=furys_virtuosic_spellbinders,id=281866,bonus_id=12904
+waist=clasp_of_lightbound_fervor,id=282435,bonus_id=12904/13668,gem_id=240894
+legs=furys_plated_trousers,id=281864,bonus_id=12904,enchant_id=7937
+feet=furys_blazeforged_boots,id=281867,bonus_id=12904,enchant_id=7993
+finger1=band_of_scheming_whispers,id=282497,bonus_id=12904/13668,gem_id=240916,enchant_id=7967
+finger2=singularity_shredders_signet,id=282498,bonus_id=12904/13668,gem_id=240894,enchant_id=7967
+trinket1=sliver_of_resonating_echoes,id=282513,bonus_id=12904
+trinket2=harbingers_eclipsing_onyx,id=282514,bonus_id=12904
+main_hand=schism_the_disquieting_whisper,id=282544,bonus_id=12904,enchant_id=8689
+off_hand=censer_of_cosmic_miasma,id=282521,bonus_id=12904

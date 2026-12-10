@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mage Slop</title>
+<style>
+  :root { --bg:#0d0b1a; --panel:#17142b; --line:#2b2650; --ink:#ece9ff; --dim:#9a93c9; --arcane:#b57cff; --glow:#e2c6ff; --apl:#ffb84d; --good:#6ee7a8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 70% -10%, #2a1d55 0%, var(--bg) 60%); color:var(--ink);
+         font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; min-height:100vh; padding:24px 36px 60px; }
+  a { color:var(--glow); }
+  code { background:#231f40; border-radius:4px; padding:1px 5px; font:12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:22px; font-weight:650; }
+  select { background:#231f40; color:var(--ink); border:1px solid #3a3466; border-radius:6px; padding:5px 8px; font:inherit; font-size:13px; cursor:pointer; }
+  .sub { color:var(--dim); font-size:13px; margin:4px 0 18px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:22px 0 4px; border-bottom:1px solid var(--line); }
+  .tab { background:none; border:1px solid transparent; border-bottom:none; color:var(--dim); padding:8px 14px; border-radius:8px 8px 0 0; cursor:pointer; font:inherit; font-size:14px; }
+  .tab:hover { color:var(--ink); }
+  .tab.on { background:var(--panel); border-color:var(--line); color:var(--ink); margin-bottom:-1px; }
+  .tab small { color:var(--dim); margin-left:6px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 4px; }
+  .chip { background:#1d1938; border:1px solid var(--line); border-radius:20px; padding:2px 10px; font-size:12px; color:var(--dim); font-family:ui-monospace, Menlo, monospace; }
+  .chip.warn { color:var(--apl); border-color:#5a4520; }
+  h2 { font-size:17px; font-weight:650; margin:30px 0 10px; }
+  h2.fold { cursor:pointer; user-select:none; }
+  h2.fold::before { content:"▾"; display:inline-block; width:18px; color:var(--dim); transition:transform .15s; }
+  h2.fold.closed::before { transform:rotate(-90deg); }
+  h2.fold:hover::before { color:var(--glow); }
+  .folded { display:none !important; }
+  h2 .note { font-size:12px; font-weight:400; color:var(--dim); margin-left:8px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; }
+  .empty { color:var(--dim); font-size:14px; }
+  iframe.dash { width:100%; border:0; display:block; min-height:300px; }
+  .subtabs { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:12px; font-size:13px; color:var(--dim); }
+  .subtabs button { background:#1d1938; color:var(--dim); border:1px solid var(--line); border-radius:6px; padding:5px 12px; cursor:pointer; font:inherit; }
+  .subtabs button:hover { color:var(--ink); } .subtabs button.on { color:var(--ink); border-color:var(--arcane); background:#2a2150; }
+  .subtabs select { font-size:12.5px; padding:3px 6px; }
+  .subtabs .sp { flex:1; }
+  .rl { font-size:13px; }
+  .rl h4 { margin:16px 0 6px; font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.8px; } .rl h4:first-child { margin-top:0; }
+  .rl h4 code { text-transform:none; letter-spacing:0; }
+  .rule { display:grid; grid-template-columns:22px 1fr; gap:0 8px; padding:6px 8px; border-radius:6px; border-left:3px solid transparent; }
+  .rule + .rule { margin-top:2px; }
+  .rule .n { color:#4d4780; font-size:11px; text-align:right; padding-top:2px; font-variant-numeric:tabular-nums; }
+  .rule .cm { grid-column:2; color:#8d86bd; font-size:12px; font-style:italic; }
+  .rule .cm.ppo { color:var(--glow); font-style:normal; }
+  .rule .ac { font-weight:650; color:var(--ink); }
+  .rule .cond { font:12.5px/1.6 ui-monospace, Menlo, monospace; color:#d8d3f5; overflow-wrap:anywhere; }
+  .rule > div { min-width:0; }
+  .rule .cond .kw { color:var(--apl); font-family:-apple-system, sans-serif; font-size:12px; font-weight:600; padding:0 2px; }
+  .rule .opt { display:inline-block; font:11px ui-monospace, Menlo, monospace; color:var(--dim); background:#1d1938; border-radius:4px; padding:0 5px; margin:2px 4px 0 0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; }
+  .rule.add { background:rgba(110,231,168,.07); border-left-color:var(--good); }
+  .rule.chg { background:rgba(255,184,77,.07); border-left-color:var(--apl); }
+  .rule.del { background:rgba(255,122,122,.06); border-left-color:#ff7a7a; opacity:.75; } .rule.del .ac, .rule.del .cond { text-decoration:line-through; text-decoration-color:#ff7a7a88; }
+  .rule .was { overflow-wrap:anywhere; grid-column:2; font:12px ui-monospace, Menlo, monospace; color:#ff9d9d; text-decoration:line-through; text-decoration-color:#ff7a7a88; opacity:.8; margin-top:2px; }
+  .rule .tag { font-size:10px; text-transform:uppercase; letter-spacing:.6px; margin-left:6px; padding:0 5px; border-radius:3px; }
+  .rule.add .tag { color:var(--good); border:1px solid #2f6b4c; } .rule.chg .tag { color:var(--apl); border:1px solid #5a4520; } .rule.del .tag { color:#ff7a7a; border:1px solid #6b2f2f; }
+  .md h1 { font-size:19px; margin:0 0 8px; } .md h2 { font-size:16px; margin:20px 0 6px; } .md h3 { font-size:14px; margin:16px 0 4px; color:var(--glow); }
+  .md p { margin:6px 0; color:#d8d3f5; } .md ul, .md ol { margin:4px 0; padding-left:22px; color:#d8d3f5; } .md li { margin:2px 0; }
+  .md table { border-collapse:collapse; margin:10px 0; font-size:13.5px; font-variant-numeric:tabular-nums; display:block; overflow-x:auto; }
+  .md th, .md td { border-bottom:1px solid var(--line); padding:6px 12px; text-align:left; white-space:nowrap; }
+  .md th { color:var(--dim); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .md tr.hit td { background:rgba(181,124,255,.10); }
+  .md pre { background:#110e22; border-radius:8px; padding:10px 12px; overflow-x:auto; }
+  .files { display:grid; grid-template-columns:minmax(170px, 230px) 1fr; gap:14px; }
+  .flist { display:flex; flex-direction:column; gap:4px; }
+  .flist .grp { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.8px; margin:8px 0 2px; }
+  .flist button { text-align:left; background:#1d1938; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; font:13px ui-monospace, Menlo, monospace; }
+  .flist button:hover { border-color:var(--arcane); } .flist button.on { border-color:var(--arcane); background:#2a2150; }
+  .flist button small { color:var(--dim); font-family:-apple-system, sans-serif; margin-left:4px; }
+  .src { background:#110e22; border:1px solid var(--line); border-radius:10px; overflow:auto; max-height:640px; }
+  .src .bar { position:sticky; top:0; background:#1a1630; border-bottom:1px solid var(--line); padding:6px 12px; font-size:12px; color:var(--dim); display:flex; justify-content:space-between; gap:10px; }
+  .src pre { margin:0; padding:10px 0; font:12px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; counter-reset:ln; }
+  .src pre span.l { display:block; padding:0 14px 0 0; white-space:pre; }
+  .src pre span.l::before { counter-increment:ln; content:counter(ln); display:inline-block; width:42px; padding-right:12px; text-align:right; color:#4d4780; user-select:none; }
+  .src .c { color:#7d76ad; } .src .k { color:#ffb8e6; } .src .op { color:var(--apl); }
+  iframe.rep { width:100%; height:720px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .label { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px; }
+  .rt { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:14px; }
+  .rt th, .rt td { padding:8px 12px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  .rt th:first-child, .rt td:first-child { text-align:left; }
+  .rt th { color:var(--dim); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .rt th small { display:block; text-transform:none; letter-spacing:0; font-weight:400; color:#6e68a0; }
+  .rt a { color:var(--ink); text-decoration:none; border-bottom:1px dotted #6e68a0; }
+  .rt a:hover { color:var(--glow); border-bottom-color:var(--glow); }
+  .rt td.pos { color:var(--good); } .rt td.neg { color:#ff7a7a; } .rt td.big { font-weight:700; color:var(--glow); }
+  .rt td .age { display:block; font-size:11px; color:#6e68a0; }
+  .rtwrap { overflow-x:auto; }
+  .prof { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:14px; }
+  .hash { font:11.5px ui-monospace, Menlo, monospace; color:var(--dim); word-break:break-all; background:#110e22; border-radius:6px; padding:6px 8px; margin-bottom:12px; }
+  .tal { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+  .tal.trees { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+  .tree { background:#110e22; border:1px solid var(--line); border-radius:10px; padding:8px 10px 6px; }
+  .tree.hero { border-color:#5a4520; background:#15101a; }
+  .tree summary { cursor:pointer; font-size:13px; font-weight:650; list-style:none; display:flex; gap:8px; align-items:baseline; }
+  .tree summary::-webkit-details-marker { display:none; }
+  .tree summary::before { content:"▾"; color:var(--dim); } .tree:not([open]) summary::before { content:"▸"; }
+  .tree summary small { color:var(--dim); font-weight:400; }
+  .tree.hero summary { color:var(--apl); }
+  .tree svg { display:block; margin-top:6px; }
+  .tree svg a { cursor:pointer; }
+  .tree svg .nd { fill:#1a1630; stroke:#3a3466; stroke-width:1.5; }
+  .tree svg .on .nd { fill:#3a2468; stroke:var(--arcane); stroke-width:2; }
+  .tree.hero svg .on .nd { fill:#4a3414; stroke:var(--apl); }
+  .tree svg .gr .nd { stroke-dasharray:3 2; }
+  .tree svg .ab { font:600 10px -apple-system, sans-serif; fill:#5d5880; text-anchor:middle; pointer-events:none; }
+  .tree svg .on .ab { fill:var(--ink); }
+  .tree svg .rk { font:600 9px -apple-system, sans-serif; fill:#5d5880; text-anchor:middle; pointer-events:none; }
+  .tree svg .on .rk { fill:var(--good); } .tree svg .on .rk.part { fill:var(--apl); }
+  .tree svg a:hover .nd { stroke:var(--glow); }
+  .tree svg .ed { stroke:#2b2650; stroke-width:2; } .tree svg .ed.on { stroke:#6b4fb0; } .tree.hero svg .ed.on { stroke:#8a6420; }
+  .ttip { position:fixed; z-index:9; pointer-events:none; background:#0d0b1aee; border:1px solid #3a3466; border-radius:8px; padding:7px 10px; font-size:12px; display:none; max-width:300px; }
+  .ttip b { color:var(--glow); } .ttip .k { color:var(--dim); } .ttip .x { color:#6e68a0; text-decoration:line-through; }
+  .tal h4 { margin:0 0 6px; font-size:13px; color:var(--ink); } .tal h4 small { color:var(--dim); font-weight:400; }
+  .tal .hero h4 { color:var(--apl); }
+  .tal .hero { background:rgba(255,184,77,.06); border:1px solid #5a4520; border-radius:8px; padding:8px 10px; margin:-8px -10px; }
+  .tal ul { list-style:none; margin:0; padding:0; font-size:12.5px; columns:1; }
+  .tal li { padding:1px 0; } .tal li a { color:#d8d3f5; text-decoration:none; } .tal li a:hover { color:var(--glow); }
+  .tal li .r { color:var(--dim); font-size:11px; margin-left:4px; } .tal li .row { color:#4d4780; font-size:10px; display:inline-block; width:18px; }
+  .gear { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .gear td { padding:3px 6px 3px 0; border-bottom:1px solid #201c3a; } .gear td:first-child { color:var(--dim); width:80px; }
+  .gear td.il { text-align:right; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .gear tr.trk td { color:var(--apl); } .gear tr.trk td:first-child { color:var(--apl); }
+  .fs { font-size:12.5px; } .fs div { margin:4px 0; } .fs b { font-weight:600; }
+  @media (max-width:900px) { .prof { grid-template-columns:1fr; } .tal { grid-template-columns:1fr; } .tal .hero { margin:0; } }
+  @media (max-width:700px) { body { padding:16px 12px 40px; } .files { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="top"><h1 id="title">Mage Slop</h1><select id="specsel" title="spec and hero tree"></select></div>
+<div class="sub" id="sub">reading specs/…</div>
+
+<h2 style="margin-top:8px">Current results <span class="note" id="resnote">reading runs/…</span></h2>
+<div class="card" id="restable"><div class="empty">loading…</div></div>
+
+<h2>Profile <span class="note" id="profnote"></span></h2>
+<div class="prof">
+  <div class="card" style="grid-column:1/-1"><div class="label">Talents <span id="talnote" style="text-transform:none;letter-spacing:0"></span></div><div id="hash" class="hash"></div><div id="talents" class="tal"><div class="empty">loading…</div></div></div>
+  <div class="card"><div class="label">Gear</div><div id="gear"><div class="empty">loading…</div></div></div>
+  <div class="card"><div class="label">Fight settings</div><div id="fights"></div></div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="chips" id="chips"></div>
+
+<h2>Training <span class="note" id="trainnote"></span></h2>
+<div class="card" style="padding:16px 18px"><iframe class="dash" id="dash" title="training dashboard"></iframe><div class="empty" id="noruns" hidden></div></div>
+
+<h2>Timeline <span class="note" id="tlnote"></span></h2>
+<div class="card" style="padding:12px 18px 16px"><div class="subtabs" id="tltabs"></div><iframe class="dash" id="tlframe" title="cast timeline"></iframe><div class="empty" id="notl" hidden></div></div>
+
+<h2>Policy report <span class="note" id="repnote"></span></h2>
+<div id="report" class="card"><div class="empty">no report yet</div></div>
+
+<h2>Notes <span class="note">results.md</span></h2>
+<div class="card md" id="results"><div class="empty">loading…</div></div>
+
+<h2>APL rules <span class="note">the hero list and the lines that matter, with the comments above them</span></h2>
+<div class="card"><div class="subtabs" id="ruletabs"></div><div id="rules"><div class="empty">loading…</div></div></div>
+
+<h2>APL versions and spec files</h2>
+<div class="files"><div class="flist" id="flist"></div><div class="src" id="src"><div class="bar"><span>pick a file</span></div></div></div>
+
+<script>
+// Spec viewer: everything comes from the server's folder listings of specs/<class_spec>/<hero>/
+// (see specs/README.md). New specs, scenarios, runs, APL versions and reports show up without code changes.
+const Q = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const nice = s => s.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()).replace(/ (Of|The|And|In|On)(?= )/g, m => m.toLowerCase());
+// Fallback baselines (DPS of baseline.simc per scenario) until scenarios/<id>.json carries "baseline_dps".
+const BASELINES = { "mage_arcane/spellslinger": { st: 287280, aoe: 1282143 } };
+
+// Where the project root is: "/" from viewer/serve.py, "/<repo>/" on GitHub Pages.
+const BASE = location.pathname.replace(/viewer\/[^/]*$/, "");
+// A static export (viewer/export.py) has no folder listings or /__ routes: it ships manifest.json instead.
+let MANIFEST = null;
+const rel = p => p.startsWith(BASE) ? p.slice(BASE.length) : p.replace(/^\//, "");
+async function list(dir) {   // names in a folder listing; folders end in "/"
+  if (MANIFEST) return MANIFEST.dirs[rel(dir).replace(/\/$/, "")] || [];
+  const r = await fetch(dir.replace(/\/?$/, "/"));
+  if (!r.ok) return [];
+  const html = await r.text();
+  return [...html.matchAll(/<a href="([^"]+)">/g)].map(m => decodeURIComponent(m[1])).filter(n => !n.startsWith("?") && !n.startsWith("/") && n !== "../");
+}
+const text = url => fetch(url).then(r => r.ok ? r.text() : null, () => null);
+const exists = url => fetch(url, { method:"HEAD" }).then(r => r.ok, () => false);
+
+// ---------- markdown (enough for results.md and reports) ----------
+function inline(s, base) {
+  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|\W)\*([^*]+)\*(?=\W|$)/g, "$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, u) => `<a href="${/^(https?:|\/|#)/.test(u) ? u : base + u}" target="_blank">${t}</a>`);
+}
+function markdown(md, base, highlight) {
+  const L = md.replace(/\r/g, "").split("\n"), out = [];
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    if (/^```/.test(l)) { const buf = []; while (++i < L.length && !/^```/.test(L[i])) buf.push(esc(L[i])); out.push(`<pre>${buf.join("\n")}</pre>`); continue; }
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { out.push(`<h${m[1].length}>${inline(m[2], base)}</h${m[1].length}>`); continue; }
+    if (/^\s*\|/.test(l)) {
+      const rows = []; while (i < L.length && /^\s*\|/.test(L[i])) rows.push(L[i++]); i--;
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const body = rows.filter((r, k) => !(k === 1 && /^[\s|:-]+$/.test(r)));
+      out.push("<table>" + body.map((r, k) => {
+        const cs = cells(r), tag = k === 0 ? "th" : "td", hit = k && highlight && highlight(cs[0]);
+        return `<tr${hit ? ' class="hit"' : ""}>${cs.map(c => `<${tag}>${inline(c, base)}</${tag}>`).join("")}</tr>`;
+      }).join("") + "</table>");
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const ol = /^\s*\d+\./.test(l), items = [];
+      while (i < L.length && /^\s*([-*]|\d+\.)\s+/.test(L[i])) items.push(L[i++].replace(/^\s*([-*]|\d+\.)\s+/, "")); i--;
+      out.push(`<${ol ? "ol" : "ul"}>${items.map(x => `<li>${inline(x, base)}</li>`).join("")}</${ol ? "ol" : "ul"}>`);
+      continue;
+    }
+    if (!l.trim()) continue;
+    const para = [l]; while (i + 1 < L.length && L[i+1].trim() && !/^(#|\s*\||\s*([-*]|\d+\.)\s|```)/.test(L[i+1])) para.push(L[++i]);
+    out.push(`<p>${inline(para.join(" "), base)}</p>`);
+  }
+  return out.join("\n");
+}
+
+// ---------- simc source view ----------
+function showSource(url, name) {
+  document.querySelectorAll(".flist button").forEach(b => b.classList.toggle("on", b.dataset.url === url));
+  $("src").innerHTML = `<div class="bar"><span>${esc(name)}</span><a href="${url}" target="_blank">raw</a></div><pre>loading…</pre>`;
+  text(url).then(t => {
+    if (t == null) { $("src").querySelector("pre").textContent = "could not read " + url; return; }
+    $("src").querySelector("pre").innerHTML = t.replace(/\n$/, "").split("\n").map(l => {
+      let h;
+      if (/^\s*#/.test(l)) h = `<span class="c">${esc(l)}</span>`;
+      else {
+        const m = l.match(/^(\s*[\w.]+\+?=)(.*)$/);
+        h = m ? `<span class="k">${esc(m[1])}</span>${esc(m[2]).replace(/(,if=|,target_if=|,line_cd=|,name=)/g, '<span class="op">$1</span>')}` : esc(l);
+      }
+      return `<span class="l">${h || " "}</span>`;
+    }).join("");
+  });
+}
+
+// ---------- page ----------
+const MAIN_APL = "slop_apl";   // the APL the main session works on; default in the timeline and rules views when it exists
+let APLNAMES = [], SPEC, DIR, SC = {}, IDS = [], RESULTS = "";
+
+async function specs() {
+  const out = [];
+  for (const c of (await list(BASE + "specs/")).filter(n => n.endsWith("/")))
+    for (const h of (await list(`${BASE}specs/${c}`)).filter(n => n.endsWith("/"))) {
+      const names = await list(`${BASE}specs/${c}${h}`);
+      if (names.some(n => ["profile.simc", "scenarios/", "runs/", "template.txt"].includes(n))) out.push(c + h.replace(/\/$/, ""));
+    }
+  return out;
+}
+
+async function loadSpec() {
+  const all = await specs();
+  if (!all.length) { $("sub").textContent = "no specs/<class_spec>/<hero>/ folders found"; return; }
+  SPEC = all.includes(Q.get("spec")) ? Q.get("spec") : all[0];
+  DIR = `${BASE}specs/${SPEC}/`;
+  $("specsel").innerHTML = all.map(s => { const [c, h] = s.split("/"); return `<option value="${s}"${s === SPEC ? " selected" : ""}>${nice(c)} · ${nice(h)}</option>`; }).join("");
+  $("specsel").onchange = () => { location.search = "?spec=" + encodeURIComponent($("specsel").value); };
+  const [c, h] = SPEC.split("/");
+  document.title = `${nice(h)} ${nice(c.split("_").slice(1).join(" ") || c)} – Mage Slop`;
+
+  const [scen, runs, apls, reports, top] = await Promise.all([list(DIR + "scenarios"), list(DIR + "runs"), list(DIR + "apl"), list(DIR + "report"), list(DIR)]);
+  APLNAMES = apls.filter(n => n.endsWith(".simc")).map(n => n.slice(0, -5));
+  for (const f of scen.filter(n => n.endsWith(".json"))) {
+    const id = f.replace(/\.json$/, "");
+    try { SC[id] = { id, json: JSON.parse(await text(DIR + "scenarios/" + f)) }; } catch { SC[id] = { id, json: null, bad: true }; }
+  }
+  for (const r of runs.filter(n => n.endsWith("/")).map(n => n.slice(0, -1))) (SC[r] ??= { id: r, json: null }).run = true;
+  // single target first, then more targets; longer fights first within a target count
+  const scenKey = id => { const j = SC[id].json, m = (SC[id].realName || "").match(/run_(\d+)t(\d+)/);
+    return [+simcOpt(j, "desired_targets") || (j ? 1 : m ? +m[1] : 99), -(+simcOpt(j, "max_time") || (m ? +m[2] : 0))]; };
+  IDS = Object.keys(SC).sort((a, b) => { const x = scenKey(a), y = scenKey(b); return x[0] - y[0] || x[1] - y[1] || a.localeCompare(b); });
+  for (const id of IDS) SC[id].reports = reports.filter(n => n.startsWith(id + ".") || n === id + "/");
+  RESULTS = await text(DIR + "results.md") || "";
+  $("sub").innerHTML = `<code>specs/${SPEC}/</code> · ${IDS.length} scenario${IDS.length === 1 ? "" : "s"} · ${apls.filter(n => n.endsWith(".simc")).length} APL versions`;
+
+  // files
+  const spec = ["baseline.simc", "profile.simc", "template.txt"].filter(n => top.includes(n));
+  const aplFiles = apls.filter(n => /\.(simc|txt)$/.test(n)).sort((a, b) => a.localeCompare(b, undefined, { numeric:true }));
+  $("flist").innerHTML = `<div class="grp">APL versions (apl/)</div>` +
+    (aplFiles.length ? aplFiles.map(n => `<button data-url="${DIR}apl/${n}">${esc(n)}</button>`).join("") : `<div class="empty">none yet</div>`) +
+    `<div class="grp">Spec files</div>` + spec.map(n => `<button data-url="${DIR}${n}">${esc(n)}${n === "baseline.simc" ? "<small>baseline</small>" : ""}</button>`).join("");
+  $("flist").querySelectorAll("button").forEach(b => b.onclick = () => showSource(b.dataset.url, b.dataset.url.slice(DIR.length)));
+  const first = $("flist").querySelector("button"); if (first) showSource(first.dataset.url, first.dataset.url.slice(DIR.length));
+
+  $("tabs").innerHTML = IDS.map(id => `<button class="tab" data-id="${id}">${esc(SC[id].json?.name || nice(id))}<small>${id}</small></button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => showScenario(b.dataset.id, true));
+  showScenario(IDS.includes(Q.get("sc")) ? Q.get("sc") : IDS[0], false);
+  await loadResults(apls.filter(n => n.endsWith(".simc")));
+  if (TL) await showScenario(TL.id, false);   // again, now that the results know which APL version is best
+  await loadProfile();
+  await loadRules(apls.filter(n => n.endsWith(".simc")));
+}
+
+// ---------- current results: newest sim per scenario and APL, from the project's runs/ folders ----------
+// A run folder (run.sh output) has meta.txt (label, profile, options, DPS line), profile.simc, report.html/json.
+// It counts for this spec when its profile.simc is byte-equal to baseline.simc, apl/<v>.simc, or (with policy=)
+// profile.simc; it counts for a scenario when its options contain every scenarios/<id>.json setting.
+const norm = t => (t || "").replace(/\r/g, "").replace(/\s+$/, "");
+function parseMeta(t) {
+  const m = {}; for (const l of t.split("\n")) { const k = l.match(/^(\w+):\s*(.*)$/); if (k) m[k[1]] = k[2]; }
+  m.opts = {}; for (const o of (m.options || "").split(/\s+/)) { const i = o.indexOf("="); if (i > 0) m.opts[o.slice(0, i)] = o.slice(i + 1); }
+  const d = t.match(/\bDPS=([\d.]+)/); m.dps = d ? +d[1] : null;
+  return m;
+}
+function matchesScenario(opts, json) {
+  return (json?.simc || []).every(a => { const i = a.indexOf("="), k = a.slice(0, i), v = a.slice(i + 1);
+    return (opts[k] ?? (k === "desired_targets" ? "1" : undefined)) === v; });
+}
+let RUNS = [];   // [{dir, meta, role, scen}]
+async function loadResults(aplNames) {
+  const files = { baseline: norm(await text(DIR + "baseline.simc")), profile: norm(await text(DIR + "profile.simc")) };
+  for (const n of aplNames) files["apl:" + n] = norm(await text(DIR + "apl/" + n));
+  const dirs = (await list(BASE + "runs/")).filter(n => n.endsWith("/")).map(n => n.slice(0, -1)).sort();
+  // all meta.txt in one request; older servers without /__metas: probe each folder
+  const all = MANIFEST ? MANIFEST.metas : await fetch(BASE + "__metas").then(r => r.ok ? r.json() : null, () => null);
+  const metas = all ? dirs.map(d => all[d] ? parseMeta(all[d]) : null)
+    : await Promise.all(dirs.map(d => text(`${BASE}runs/${d}/meta.txt`).then(t => t && parseMeta(t))));
+  const withJson = IDS.filter(id => SC[id].json);
+  const cand = dirs.map((d, i) => ({ dir: d, meta: metas[i] }))
+    .filter(r => r.meta && r.meta.dps)
+    .map(r => ({ ...r, scen: withJson.find(id => matchesScenario(r.meta.opts, SC[id].json)) }))
+    .filter(r => r.scen);
+  const profs = await Promise.all(cand.map(r => text(`${BASE}runs/${r.dir}/profile.simc`).then(norm)));
+  RUNS = [];
+  cand.forEach((r, i) => {
+    const p = profs[i];
+    if (r.meta.opts.policy) { if (p === files.profile) RUNS.push({ ...r, role: "policy" }); return; }
+    if (p === files.baseline) RUNS.push({ ...r, role: "baseline" });
+    else { const n = aplNames.find(n => p === files["apl:" + n]); if (n) RUNS.push({ ...r, role: n.replace(/\.simc$/, "") }); }
+  });
+  const newest = (id, role) => RUNS.filter(r => r.scen === id && r.role === role).pop();
+  const aplCols = [...new Set(RUNS.map(r => r.role).filter(r => r !== "baseline" && r !== "policy"))].sort((a, b) => a.localeCompare(b, undefined, { numeric:true }));
+  const rows = withJson.filter(id => RUNS.some(r => r.scen === id));
+  $("resnote").textContent = `newest sim per APL in runs/ · ${RUNS.length} of ${dirs.length} run folders belong to this spec · click a number for its SimC report`;
+  if (!rows.length) { $("restable").innerHTML = `<div class="empty">no sims of this spec's baseline, APL versions or policy in runs/ yet</div>`; return; }
+  const when = d => { const m = d.match(/^(\d{4})-(\d\d)-(\d\d)_(\d\d)(\d\d)/); return m ? `${m[3]}/${m[2]} ${m[4]}:${m[5]}` : ""; };
+  const cell = r => r ? `<td><a href="${BASE}runs/${r.dir}/report.html" target="_blank" title="${esc(r.dir)}&#10;${esc(r.meta.profile || "")}${r.meta.opts.policy ? "&#10;" + esc(r.meta.opts.policy) : ""}">${fmt(r.meta.dps)}</a><span class="age">${when(r.dir)}</span></td>` : `<td class="empty">–</td>`;
+  const pct = (a, b) => (a / b - 1) * 100;
+  let h = `<div class="rtwrap"><table class="rt"><tr><th>Scenario</th><th>Baseline<small>baseline.simc</small></th>${aplCols.map(c => `<th>${esc(c)}<small>apl/${esc(c)}.simc</small></th>`).join("")}<th>Policy<small>PPO, profile.simc</small></th><th>Best APL vs baseline</th><th>Best APL share of policy</th></tr>`;
+  for (const id of rows) {
+    const b = newest(id, "baseline"), p = newest(id, "policy"), apls = aplCols.map(c => newest(id, c));
+    const best = apls.filter(Boolean).sort((x, y) => y.meta.dps - x.meta.dps)[0];
+    const vs = best && b ? pct(best.meta.dps, b.meta.dps) : null, share = best && p ? best.meta.dps / p.meta.dps * 100 : null;
+    h += `<tr><td>${esc(SC[id].json.name || id)}<span class="age">${esc(id)}</span></td>${cell(b)}${apls.map(cell).join("")}${cell(p)}`
+      + `<td class="${vs == null ? "" : vs >= 0 ? "pos" : "neg"}">${vs == null ? "–" : `${vs >= 0 ? "+" : ""}${vs.toFixed(1)}%<span class="age">${esc(best.role)}</span>`}</td>`
+      + `<td class="big">${share == null ? "–" : `${share.toFixed(1)}%<span class="age">${esc(best.role)}</span>`}</td></tr>`;
+  }
+  $("restable").innerHTML = h + "</table></div>";
+}
+
+// ---------- profile: talents (names from the SimC HTML report), gear (report.json), fight settings ----------
+async function loadProfile() {
+  const prof = await text(DIR + "profile.simc") || "";
+  const hash = (prof.match(/^talents=(.*)$/m) || [])[1];
+  $("hash").textContent = hash ? "talents=" + hash : "no talents= line in profile.simc";
+  // fight settings
+  $("fights").innerHTML = `<div class="fs">${IDS.map(id => SC[id].json
+    ? `<div><b>${esc(SC[id].json.name || id)}</b> <span class="chip">${esc(id)}</span><br>${(SC[id].json.simc || []).map(a => `<span class="chip">${esc(a)}</span>`).join(" ")}</div>`
+    : `<div><b>${esc(id)}</b> <span class="chip warn">no scenarios/${esc(id)}.json</span></div>`).join("")}</div>`;
+  const src = [...RUNS].reverse().find(r => r.role === "policy") || [...RUNS].reverse()[0];
+  if (!src) { $("talents").innerHTML = $("gear").innerHTML = `<div class="empty">needs a sim of this spec in runs/</div>`; return; }
+  $("profnote").innerHTML = `profile.simc · names and gear from <a href="${BASE}runs/${src.dir}/report.html" target="_blank">${esc(src.dir)}</a>`;
+  const hero = SPEC.split("/")[1].replace(/_/g, " ").toLowerCase();
+  // talents: in-game style trees from talent_tree.json (viewer/make_talent_tree.py), else names from the SimC report
+  const tt = await fetch(DIR + "talent_tree.json").then(r => r.ok ? r.json() : null, () => null);
+  if (tt && tt.talents === hash) { drawTalentTrees(tt); }
+  else {
+  if (tt) $("talnote").textContent = "· talent_tree.json is for an older talents= string; rerun viewer/make_talent_tree.py";
+  const html = await text(`${BASE}runs/${src.dir}/report.html`);
+  // SimC's report HTML doesn't nest cleanly enough for DOMParser to keep these tables, so cut them out first
+  const tables = [...(html || "").matchAll(/<table class="sc talents">[\s\S]*?<\/table>/g)]
+    .map(m => new DOMParser().parseFromString(m[0], "text/html").querySelector("table"));
+  const trees = tables.filter(Boolean).map(t => {
+    const title = t.querySelector("th[colspan]")?.textContent.trim() || "";
+    const items = [];
+    t.querySelectorAll("tr").forEach(tr => {
+      const row = tr.querySelector("th.right")?.textContent.trim();
+      tr.querySelectorAll("td a").forEach(a => items.push({ row, name: a.textContent.trim(), href: a.getAttribute("href"),
+        rank: (a.nextSibling?.textContent.match(/\[(\d+)\]/) || [])[1] }));
+    });
+    return { title, items };
+  });
+  $("talents").innerHTML = trees.length ? trees.map(t => {
+    const [, name, n] = t.title.match(/^(.*?) Talents \[(\d+)\]/) || [0, t.title, ""];
+    const isHero = name.toLowerCase() === hero;
+    let lastRow = null;
+    return `<div class="${isHero ? "hero" : ""}"><h4>${esc(name)}${isHero ? " ★ hero tree" : ""} <small>${n} points</small></h4><ul>${t.items.map(i => {
+      const r = i.row !== lastRow ? (lastRow = i.row) : "";
+      return `<li><span class="row">${r}</span><a href="${esc(i.href || "#")}" target="_blank">${esc(i.name)}</a>${i.rank > 1 ? `<span class="r">${i.rank}</span>` : ""}</li>`;
+    }).join("")}</ul></div>`;
+  }).join("") : `<div class="empty">no talent tables in that report</div>`;
+  }
+  // gear
+  const rep = await fetch(`${BASE}runs/${src.dir}/report.json`).then(r => r.ok ? r.json() : null, () => null);
+  const pl = rep?.sim?.players?.[0];
+  if (!pl?.gear) { $("gear").innerHTML = `<div class="empty">no gear in report.json</div>`; return; }
+  const extra = ["potion", "flask", "food", "augmentation", "temporary_enchant"].filter(k => pl[k]).map(k => `<tr><td>${k.replace("_", " ")}</td><td colspan="2">${esc(nice(String(pl[k]).replace(/^main_hand:/, "")))}</td></tr>`).join("");
+  $("gear").innerHTML = `<table class="gear">${Object.entries(pl.gear).map(([slot, g]) => {
+    const enc = g.encoded_item || "", tags = [/enchant_id=/.test(enc) ? "ench" : "", /gem_id=/.test(enc) ? "gem" : ""].filter(Boolean).join(" ");
+    return `<tr class="${slot.startsWith("trinket") ? "trk" : ""}"><td>${esc(slot.replace("_", " "))}</td><td title="${esc(enc)}">${esc(nice(g.name || ""))}${tags ? ` <span style="color:#6e68a0;font-size:11px">${tags}</span>` : ""}</td><td class="il">${g.ilevel ?? ""}</td></tr>`;
+  }).join("")}${extra}</table><div class="sub" style="margin:8px 0 0">${esc(pl.race || "")} · level ${pl.level ?? ""} · ${esc(pl.specialization || "")}</div>`;
+}
+
+function drawTalentTrees(tt) {
+  const S = 44, R = 15;   // grid step and node radius, px
+  const abbr = n => n.replace(/[^A-Za-z' ]/g, "").split(/\s+/).filter(w => w && !/^(of|the|and)$/i.test(w)).map(w => w[0]).join("").slice(0, 3);
+  const shape = (n, x, y) => n.type === 2 || n.type === 3   // choice: octagon
+    ? `<polygon class="nd" points="${[0,1,2,3,4,5,6,7].map(k => { const a = Math.PI / 8 + k * Math.PI / 4; return `${x + R * 1.08 * Math.cos(a)},${y + R * 1.08 * Math.sin(a)}`; }).join(" ")}"/>`
+    : n.type === 1 ? `<rect class="nd" x="${x - R}" y="${y - R}" width="${2 * R}" height="${2 * R}" rx="5"/>`
+    : `<circle class="nd" cx="${x}" cy="${y}" r="${R}"/>`;
+  $("talents").className = "tal trees";
+  $("talnote").innerHTML = `· from talent_tree.json · ${esc(tt.data)} · lines between nodes are approximate (SimC has no edge data)`;
+  $("talents").innerHTML = tt.trees.map(t => {
+    const cols = Math.max(...t.nodes.map(n => n.col)), rows = Math.max(...t.nodes.map(n => n.row));
+    const minc = Math.min(...t.nodes.map(n => n.col));
+    const X = n => (n.col - minc) * S + S / 2 + 4, Y = n => (n.row - 1) * S + S / 2 + 4;
+    const byId = Object.fromEntries(t.nodes.map(n => [n.id, n]));
+    let g = t.edges.map(([a, b]) => { const p = byId[a], c = byId[b]; return `<line class="ed${p.rank && c.rank ? " on" : ""}" x1="${X(p)}" y1="${Y(p)}" x2="${X(c)}" y2="${Y(c)}"/>`; }).join("");
+    g += t.nodes.map(n => {
+      const e = n.entries[n.choice ?? 0] || n.entries[0], x = X(n), y = Y(n), taken = n.rank > 0;
+      const tip = [n.entries.length > 1 && taken ? e.name : n.entries.map(x => x.name).join(" / "),
+        n.granted ? "granted" : `${n.rank}/${n.max}`,
+        ...(n.entries.length > 1 ? n.entries.map((o, k) => taken && k === (n.choice ?? 0) ? `▸ ${o.name}` : `x:${o.name}`) : []),
+        `ptr2.wowhead.com/spell=${e.spell}`].join("|");
+      return `<a href="https://ptr2.wowhead.com/spell=${e.spell}" target="_blank" class="${taken ? "on" : ""}${n.granted ? " gr" : ""}" data-tip="${esc(tip)}">`
+        + shape(n, x, y) + `<text class="ab" x="${x}" y="${y + 3.5}">${esc(abbr(e.name))}</text>`
+        + (n.granted ? "" : `<text class="rk${taken && n.rank < n.max ? " part" : ""}" x="${x}" y="${y + R + 10}">${n.rank}/${n.max}</text>`) + `</a>`;
+    }).join("");
+    const w = (cols - minc + 1) * S + 8, h = rows * S + 14;
+    return `<details class="tree ${t.kind}" open><summary>${esc(t.name)}${t.kind === "hero" ? " ★ hero tree" : ""} <small>${t.points} points · ${t.nodes.filter(n => n.rank).length}/${t.nodes.length} nodes</small></summary><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}</svg></details>`;
+  }).join("");
+  let tip = document.querySelector(".ttip"); if (!tip) { tip = document.createElement("div"); tip.className = "ttip"; document.body.appendChild(tip); }
+  $("talents").onmousemove = ev => {
+    const a = ev.target.closest("[data-tip]"); if (!a) { tip.style.display = "none"; return; }
+    const [name, rank, ...rest] = a.dataset.tip.split("|");
+    tip.innerHTML = `<b>${esc(name)}</b> <span class="k">${esc(rank)}</span>` + rest.map(l => l.startsWith("x:") ? `<div class="x">${esc(l.slice(2))}</div>` : `<div class="k">${esc(l)}</div>`).join("");
+    tip.style.display = "block";
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (ev.clientY + 16) + "px";
+  };
+  $("talents").onmouseleave = () => { tip.style.display = "none"; };
+}
+
+function simcOpt(json, key) {
+  const a = (json?.simc || []).find(x => x.startsWith(key + "="));
+  return a ? a.slice(key.length + 1) : null;
+}
+
+async function showScenario(id, push) {
+  const sc = SC[id];
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+  if (push) history.replaceState(null, "", `?spec=${encodeURIComponent(SPEC)}&sc=${encodeURIComponent(id)}`);
+  const chips = [];
+  let targets = +simcOpt(sc.json, "desired_targets") || null, fight = +simcOpt(sc.json, "max_time") || null;
+  const runDir = DIR + "runs/" + id;
+  // where runs/<id> really lives (a symlink into ppo/), as a URL under BASE
+  const realRel = !sc.run ? null : MANIFEST ? MANIFEST.realpath[rel(runDir)] ?? rel(runDir)
+    : ((await fetch(BASE + "__realpath?path=" + encodeURIComponent("/" + rel(runDir))).then(r => r.json(), () => ({}))).path || "").replace(/^\//, "") || null;
+  const real = realRel ? BASE + realRel : null;
+  if (sc.json) (sc.json.simc || []).forEach(a => chips.push(`<span class="chip">${esc(a)}</span>`));
+  else if (sc.bad) chips.push(`<span class="chip warn">scenarios/${id}.json does not parse</span>`);
+  else {
+    // no scenario file: fall back to a run folder named run_<targets>t<seconds>
+    const m = (real || "").match(/run_(\d+)t(\d+)/);
+    if (m) { targets = +m[1]; fight = +m[2]; }
+    chips.push(`<span class="chip warn">no scenarios/${id}.json${m ? ` · ${targets} targets, ${fight} s read from ${real.split("/").pop()}` : ""}</span>`);
+  }
+  if (real && real !== runDir) chips.push(`<span class="chip">runs/${id} → ${esc(realRel)}</span>`);
+  const base = sc.json?.baseline_dps ?? BASELINES[SPEC]?.[id] ?? null;
+  if (base) chips.push(`<span class="chip">baseline ${fmt(base)} DPS</span>`);
+  $("chips").innerHTML = chips.join("");
+
+  // training dashboard
+  if (sc.run) {
+    $("dash").hidden = false; $("noruns").hidden = true;
+    const realName = (real || "").split("/").pop();
+    const outUrl = real ? real + ".out" : runDir + ".out";
+    const p = new URLSearchParams({ embed: 1, view: "training", run: runDir, out: outUrl, aplname: "baseline" });
+    if (targets) p.set("targets", targets); if (fight) p.set("fight", fight); if (base) p.set("apl", base);
+    if (sc.json?.rounds) p.set("rounds", sc.json.rounds);
+    const src = BASE + "ppo/dashboard.html?" + p;
+    if ($("dash").getAttribute("src") !== src) { $("dash").style.height = "300px"; $("dash").src = src; }
+    $("trainnote").textContent = `runs/${id}/log.csv`;
+  } else {
+    $("dash").hidden = true; $("noruns").hidden = false;
+    $("noruns").textContent = `no runs/${id}/ yet`;
+    $("trainnote").textContent = "";
+  }
+
+  // timeline: policy, or one of our APLs (specs/<spec>/timeline/<id>/<variant>.json, made by viewer/make_timelines.py)
+  const tlFiles = (await list(`${DIR}timeline/${id}`)).filter(n => n.endsWith(".json")).map(n => n.slice(0, -5));
+  const legacy = sc.run && !tlFiles.includes("policy") && real ? `${BASE}ppo/timeline/${real.split("/").pop()}.json` : null;
+  const hasLegacy = legacy && await exists(legacy);
+  const aplVariants = tlFiles.filter(v => v === "baseline" || APLNAMES.includes(v))   // timelines of deleted APL files are stale.sort((a, b) => a === "baseline" ? -1 : b === "baseline" ? 1 : a.localeCompare(b, undefined, { numeric:true }));
+  const bestApl = aplVariants.includes(MAIN_APL) ? MAIN_APL : RUNS.filter(r => r.scen === id && r.role !== "policy" && r.role !== "baseline" && aplVariants.includes(r.role)).sort((a, b) => b.meta.dps - a.meta.dps)[0]?.role
+    || aplVariants.filter(v => v !== "baseline").pop() || aplVariants[0];
+  TL = { id, targets, fight, policy: tlFiles.includes("policy") ? `${DIR}timeline/${id}/policy.json` : hasLegacy ? legacy : null,
+         apls: aplVariants, apl: bestApl, best: bestApl, tab: TL?.tab || "policy" };
+  drawTimelineTabs();
+
+  // report slot
+  const reps = sc.reports || [];
+  $("repnote").textContent = `report/${id}.*`;
+  if (!reps.length) $("report").innerHTML = `<div class="empty">no report yet</div>`;
+  else {
+    const pick = reps.find(n => /\.html?$/.test(n)) || reps.find(n => /\.md$/.test(n)) || reps[0];
+    const url = DIR + "report/" + pick;
+    const others = reps.filter(n => n !== pick).map(n => `<a href="${DIR}report/${n}" target="_blank">${esc(n)}</a>`).join(" · ");
+    const head = `<div class="sub" style="margin:0 0 10px">${esc(pick)}${others ? " · also " + others : ""} · <a href="${url}" target="_blank">open</a></div>`;
+    if (/\.html?$/.test(pick)) $("report").innerHTML = head + `<iframe class="rep" src="${url}"></iframe>`;
+    else if (/\.md$/.test(pick)) $("report").innerHTML = head + `<div class="md">${markdown(await text(url) || "", DIR + "report/")}</div>`;
+    else $("report").innerHTML = head;
+  }
+
+  // results.md, rows for this scenario highlighted
+  const tRe = targets === 1 ? /single target|\b1 target/i : new RegExp(`\\b${targets} targets`, "i");
+  const fRe = fight ? new RegExp(fight % 60 ? `\\b${fight} ?s\\b` : `\\b${fight / 60} ?min`, "i") : null;
+  $("results").innerHTML = RESULTS ? markdown(RESULTS, DIR, first => targets && tRe.test(first) && (!fRe || fRe.test(first)))
+    : `<div class="empty">no results.md yet</div>`;
+}
+
+let TL = null;
+function drawTimelineTabs() {
+  const t = TL;
+  if (!t.policy && !t.apls.length) {
+    $("tltabs").innerHTML = ""; $("tlframe").hidden = true; $("notl").hidden = false;
+    $("notl").innerHTML = `No timelines for this scenario yet. Make them with <code>python3 viewer/make_timelines.py ${esc(SPEC)} --scenario ${esc(t.id)}</code>.`;
+    $("tlnote").textContent = ""; return;
+  }
+  if (t.tab === "policy" && !t.policy) t.tab = "apl";
+  if (t.tab === "apl" && !t.apls.length) t.tab = "policy";
+  $("tltabs").innerHTML = `<button data-tab="policy"${t.policy ? "" : " disabled"}>Policy</button>`
+    + `<button data-tab="apl"${t.apls.length ? "" : " disabled"}>Our APL</button>`
+    + `<span class="sp"></span><span>best of N single fights, same settings as scenarios/${esc(t.id)}.json</span>`;
+  $("tltabs").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.tab === t.tab); b.onclick = () => { t.tab = b.dataset.tab; drawTimelineTabs(); }; });
+  const url = t.tab === "policy" ? t.policy : `${DIR}timeline/${t.id}/${t.apl}.json`;
+  const p = new URLSearchParams({ embed: 1, view: "timeline", timeline: url, run: "-" });
+  if (t.targets) p.set("targets", t.targets); if (t.fight) p.set("fight", t.fight);
+  const src = BASE + "ppo/dashboard.html?" + p;
+  $("tlframe").hidden = false; $("notl").hidden = true;
+  if ($("tlframe").getAttribute("src") !== src) { $("tlframe").style.height = "300px"; $("tlframe").src = src; }
+  $("tlnote").textContent = rel(url);
+}
+
+// grow the embedded dashboards to their content
+setInterval(() => {
+  for (const f of [$("dash"), $("tlframe")]) try { const h = f.contentDocument?.documentElement.scrollHeight; if (h && Math.abs(f.offsetHeight - h) > 4) f.style.height = h + "px"; } catch {}
+}, 500);
+
+// ---------- APL rules: the hero list in full, plus focus/changed lines of other lists, diffed against baseline.simc ----------
+const RULE_FOCUS = { "mage_arcane/spellslinger": { cooldowns: ["touch_of_the_magi", "arcane_surge"] } };   // extra lines always shown
+function parseApl(txt) {
+  const lists = {}; let cm = [];
+  for (const raw of (txt || "").split("\n")) {
+    const l = raw.trim();
+    if (!l) { cm = []; continue; }
+    if (l.startsWith("#")) { cm.push(l.replace(/^#\s?/, "")); continue; }
+    const m = l.match(/^actions(?:\.(\w+))?(\+?)=\/?(.*)$/);
+    if (m) { const list = m[1] || "default"; if (!m[2]) lists[list] = []; (lists[list] ??= []).push({ text: m[3], comments: cm }); }
+    cm = [];
+  }
+  return lists;
+}
+function splitAction(text) {
+  const parts = text.split(","), name = parts[0], opts = {};
+  for (const p of parts.slice(1)) { const i = p.indexOf("="); if (i > 0) opts[p.slice(0, i)] = p.slice(i + 1); else opts[p] = ""; }
+  return { name: name === "use_item" && opts.name ? `use_item ${opts.name}` : name, opts };
+}
+const prettyExpr = e => esc(e).replace(/&amp;/g, ' <span class="kw">and</span> ').replace(/\|/g, ' <span class="kw">or</span> ').replace(/!(?!=)/g, '<span class="kw">not</span> ');
+function ruleHtml(e, n, kind, was) {
+  const a = splitAction(e.text), cond = a.opts.if, rest = Object.entries(a.opts).filter(([k]) => k !== "if" && k !== "name");
+  const tag = kind === "add" ? "new" : kind === "chg" ? "changed" : kind === "del" ? "removed" : "";
+  return `<div class="rule ${kind}" title="${esc(e.text)}"><span class="n">${n ?? ""}</span><div>`
+    + (e.comments || []).map(c => `<div class="cm${/^PPO/i.test(c) || APLNAMES.some(v => c.toLowerCase().startsWith(v.toLowerCase())) ? " ppo" : ""}">${esc(c)}</div>`).join("")
+    + `<span class="ac">${esc(nice(a.name))}</span>${tag ? `<span class="tag">${tag}</span>` : ""}`
+    + (cond ? `<div class="cond"><span class="kw">if</span> ${prettyExpr(cond)}</div>` : "")
+    + (rest.length ? `<div>${rest.map(([k, v]) => `<span class="opt" title="${esc(k)}=${esc(v)}">${esc(k)}${v ? "=" + esc(v) : ""}</span>`).join("")}</div>` : "")
+    + `</div>${was ? `<div class="was">was: ${esc(was)}</div>` : ""}</div>`;
+}
+function diffList(base, cur) {   // LCS on the action text; neighbouring del+add of the same action = changed
+  const B = base.map(e => e.text), C = cur.map(e => e.text), L = Array.from({ length: B.length + 1 }, () => new Array(C.length + 1).fill(0));
+  for (let i = B.length - 1; i >= 0; i--) for (let j = C.length - 1; j >= 0; j--) L[i][j] = B[i] === C[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+  const out = []; let i = 0, j = 0;
+  while (i < B.length || j < C.length) {
+    if (i < B.length && j < C.length && B[i] === C[j]) { out.push({ kind: "", e: cur[j], n: j + 1 }); i++; j++; continue; }
+    const dels = [], adds = [];
+    while (i < B.length && (j >= C.length || L[i+1][j] >= L[i][j+1]) && !(j < C.length && B[i] === C[j])) dels.push(base[i++]);
+    while (j < C.length && (i >= B.length || B[i] !== C[j])) { adds.push({ e: cur[j], n: j + 1 }); j++; if (i < B.length && L[i][j] < L[i+1][j]) break; }
+    for (const a of adds) {
+      const k = dels.findIndex(d => splitAction(d.text).name === splitAction(a.e.text).name);
+      if (k >= 0) { out.push({ kind: "chg", e: a.e, n: a.n, was: dels[k].text }); dels.splice(k, 1); } else out.push({ kind: "add", e: a.e, n: a.n });
+    }
+    for (const d of dels) out.push({ kind: "del", e: d, n: null });
+  }
+  return out;
+}
+let RULES = null;
+async function loadRules(aplNames) {
+  const files = { baseline: await text(DIR + "baseline.simc") };
+  for (const n of aplNames) files[n.replace(/\.simc$/, "")] = await text(DIR + "apl/" + n);
+  const vers = Object.keys(files).filter(k => files[k] != null);
+  // best = highest average gain over baseline across the scenarios (raw DPS would let AoE numbers win)
+  const gain = v => { const g = IDS.map(id => { const b = RUNS.filter(r => r.scen === id && r.role === "baseline").pop(), a = RUNS.filter(r => r.scen === id && r.role === v).pop();
+    return a && b ? a.meta.dps / b.meta.dps - 1 : null; }).filter(x => x != null); return g.length ? g.reduce((x, y) => x + y, 0) / g.length : -1; };
+  const best = vers.filter(v => v !== "baseline").sort((a, b) => gain(b) - gain(a))[0];
+  RULES = { files, vers, cur: vers.includes(MAIN_APL) ? MAIN_APL : vers.includes(best) ? best : vers[vers.length - 1], diff: true, parsed: Object.fromEntries(vers.map(v => [v, parseApl(files[v])])) };
+  drawRules();
+}
+function drawRules() {
+  const R = RULES, hero = SPEC.split("/")[1], focus = RULE_FOCUS[SPEC] || {};
+  $("ruletabs").innerHTML = R.vers.map(v => `<button data-v="${v}" class="${v === R.cur ? "on" : ""}">${v === "baseline" ? "baseline" : esc(v)}</button>`).join("")
+    + `<span class="sp"></span><label><input type="checkbox" id="rdiff"${R.diff ? " checked" : ""}> diff vs baseline.simc</label>`;
+  $("ruletabs").querySelectorAll("button").forEach(b => b.onclick = () => { R.cur = b.dataset.v; drawRules(); });
+  $("rdiff").onchange = () => { R.diff = $("rdiff").checked; drawRules(); };
+  const cur = R.parsed[R.cur], base = R.parsed.baseline || {}, diff = R.diff && R.cur !== "baseline";
+  const names = [...new Set([...Object.keys(cur), ...(diff ? Object.keys(base) : [])])];
+  const order = [hero, ...names.filter(n => n !== hero)];
+  let h = "";
+  for (const list of order) {
+    const rows = diff ? diffList(base[list] || [], cur[list] || []) : (cur[list] || []).map((e, k) => ({ kind: "", e, n: k + 1 }));
+    const keep = rows.filter(r => list === hero || r.kind || (focus[list] || []).includes(splitAction(r.e.text).name.replace(/^use_item /, "")));
+    if (!keep.length) continue;
+    const full = list === hero;
+    h += `<h4>${full ? "Hero list" : "From"} <code>actions.${esc(list)}</code>${full ? "" : ` <span style="text-transform:none;letter-spacing:0">(${keep.length} of ${(cur[list] || []).length} lines)</span>`}</h4>`
+      + keep.map(r => ruleHtml(r.e, r.n, r.kind, r.was)).join("");
+  }
+  const changed = diff ? order.reduce((k, l) => k + diffList(base[l] || [], cur[l] || []).filter(r => r.kind).length, 0) : null;
+  $("rules").innerHTML = `<div class="sub" style="margin:0 0 12px">${R.cur === "baseline" ? "baseline.simc" : `apl/${esc(R.cur)}.simc`}${changed != null ? ` · ${changed} line${changed === 1 ? "" : "s"} differ from baseline.simc` : ""}</div><div class="rl">${h || '<div class="empty">no hero list or changed lines</div>'}</div>`;
+}
+
+// Collapsible sections: click a heading to fold everything up to the next heading (or the scenario tabs).
+// Remembered per heading in localStorage.
+document.querySelectorAll("body > h2").forEach(h => {
+  const key = "viewer.fold." + h.firstChild.textContent.trim();
+  const body = [];
+  for (let n = h.nextElementSibling; n && n.tagName !== "H2" && n.tagName !== "SCRIPT" && !n.classList.contains("tabs") && !n.classList.contains("tip"); n = n.nextElementSibling) body.push(n);
+  const set = closed => { h.classList.toggle("closed", closed); body.forEach(n => n.classList.toggle("folded", closed)); localStorage.setItem(key, closed ? "1" : ""); };
+  h.classList.add("fold"); h.title = "click to fold or unfold";
+  h.addEventListener("click", e => { if (!e.target.closest("a")) set(!h.classList.contains("closed")); });
+  set(localStorage.getItem(key) === "1");
+});
+
+// Opened as a file (or on another server) there are no folder listings: say so instead of "loading…" forever.
+const failed = msg => { $("sub").innerHTML = msg; document.querySelectorAll(".empty").forEach(e => { if (/loading/.test(e.textContent)) e.textContent = "–"; }); };
+if (location.protocol === "file:")
+  failed(`This page needs the viewer server. Open <a href="http://localhost:8765/viewer/">http://localhost:8765/viewer/</a> (launch config "ppo-dashboard").`);
+else fetch(BASE + "manifest.json").then(r => r.ok ? r.json() : null, () => null).then(m => { MANIFEST = m; return loadSpec(); }).catch(e => failed(`Could not load the viewer: ${esc(String(e.message || e))}`));
+</script>
+</body>
+</html>
