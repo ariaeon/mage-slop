@@ -1,0 +1,6 @@
+label:   sunfury-baseline-resonance-st
+profile: specs/mage_arcane/sunfury/baseline.simc
+options: iterations=10000 target_error=0.1 threads=10 optimal_raid=1 external_buffs.pool= desired_targets=1 max_time=300 vary_combat_length=0
+simc:    simc/engine/simc
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR (hotfix 2026-12-08/71330, git build midnight 99d9e8f)
+DPS=315325.4807002582 DPS-Error=312.76116749688657/0.10% DPS-Range=54376.400288176184/17.24%

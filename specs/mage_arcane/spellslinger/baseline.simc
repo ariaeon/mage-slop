@@ -1,19 +1,10 @@
-# SALVO LOOP (Barrage at >=22 Salvo): BiS gear + talents from WCL 4GbRNVgZm1YfHJhA fight 15 (Orb Barrage, no High Voltage).
-# APL changes vs default (see comments above each changed list):
-#   - spellslinger list rewritten as the "salvo loop": build to 25 Salvo (cap, triggers Void Focus), then Barrage.
-#     Builders in order: Arcane Orb if a charge is up, Prismatic Bolt if the proc is up, Missiles on Clearcasting, Blast as filler.
-#   - Touch of the Magi waits for 25 Salvo so the capped Barrage lands inside Touch.
-# Arcane Spellslinger - Season 3 "best available" profile (PTR 12.2.0.71330)
-# All gear is S3 PvE loot at max upgrade: bonus_id 12904 = top S3 track, item level 386.
-# Avoids Mastery where an S3 option without it exists:
-#   - Tier 4pc needs 2 of shoulder/chest/hands, which all have Mastery; chest is the 5th tier piece (no non-Mastery S3 chest at 386).
-#   - Only one S3 ring without Mastery (Band of Scheming Whispers); second ring has Mastery.
-# Trinkets: Sliver of Resonating Echoes (on-use, Mastery+Crit+Haste, 1.5 min) + Harbinger's Eclipsing Onyx (Mastery, Int stacks).
-# Gems/enchants carried over from MID2 profile.
-# APL change vs default: Sliver added to 15ssteroid/steroid trinket variables (otherwise use_items never fires it).
+# Arcane Spellslinger - Season 3 profile (PTR 12.2.0.71330).
+# Talents: WCL 4GbRNVgZm1YfHJhA fight 15 (Orb Barrage, no High Voltage), same as profile.simc and slop_apl.
+# Gear, trinkets, gems, enchants: S3 BiS set (see apl/S3_Arcane_Spellslinger_BiS.simc).
+# APL: SimC default, with Sliver added to the trinket variables.
 ptr=1
 
-mage="S3_Spellslinger_Loop22"
+mage="spellslinger_default"
 source=default
 spec=arcane
 level=90
@@ -66,18 +57,19 @@ actions+=/call_action_list,name=sunfury,if=!talent.splintering_sorcery
 actions+=/arcane_barrage,if=talent.spellfire_spheres&!buff.arcane_surge.up
 
 actions.cooldowns=arcane_orb,if=talent.splintering_sorcery,line_cd=999
-# Touch at capped Salvo, so the next Barrage is a full one inside Touch.
-actions.cooldowns+=/touch_of_the_magi,use_off_gcd=1,if=buff.arcane_salvo.stack>=25&(buff.arcane_surge.up|cooldown.arcane_surge.remains>30)
+actions.cooldowns+=/touch_of_the_magi,use_off_gcd=1,if=(prev_gcd.1.prismatic_bolt|prev_gcd.1.arcane_barrage|(buff.arcane_surge.up&buff.arcane_surge.remains<12))&(buff.arcane_surge.up|cooldown.arcane_surge.remains>30)
 actions.cooldowns+=/arcane_surge,if=buff.lustrous_gleam.stack>=2|buff.lustrous_gleam.down
 actions.cooldowns+=/cancel_action,if=action.evocation.channeling&mana.pct>=95
 actions.cooldowns+=/evocation,if=mana.pct<10&buff.arcane_surge.down&debuff.touch_of_the_magi.down&cooldown.arcane_surge.remains>10
 actions.cooldowns+=/presence_of_mind,use_off_gcd=1,if=buff.arcane_charge.stack<1&!buff.prismatic_bolt.up&!cooldown.arcane_orb.ready&!cooldown.arcane_pulse.ready&!cooldown.touch_of_the_magi.ready&(buff.clearcasting.react=0|!talent.high_voltage)&prev_gcd.1.arcane_barrage
 
-# Salvo loop: build to the 25 cap, then spend it with Barrage.
-actions.spellslinger=arcane_barrage,if=buff.arcane_salvo.stack>=22
-actions.spellslinger+=/arcane_orb,if=cooldown.arcane_orb.charges>=1
+actions.spellslinger=prismatic_bolt,if=(!set_bonus.midnight_season_2_4pc|buff.cumulative_power.stack>=6|active_enemies>=variable.aoe_count&buff.clearcasting.react=0)&(active_enemies>=variable.aoe_count&buff.clearcasting.react<3|buff.arcane_salvo.react>13)
+actions.spellslinger+=/arcane_orb,if=cooldown.arcane_orb.charges_fractional>=1+(0.95*talent.charged_orb)&talent.orb_mastery&active_enemies>=variable.aoe_count
+actions.spellslinger+=/arcane_barrage,if=buff.arcane_salvo.react>=(20-talent.orb_barrage)&(active_enemies<variable.aoe_count|buff.arcane_charge.stack=4)|prev_gcd.1.arcane_surge&buff.arcane_salvo.stack>=(10+5*talent.orb_barrage)
+actions.spellslinger+=/arcane_missiles,if=buff.clearcasting.react&(buff.arcane_salvo.stack<15|active_enemies<variable.aoe_count&buff.clearcasting.react=3),interrupt_if=tick_time>gcd.remains&(buff.overpowered_missiles.react=0|active_enemies>=variable.aoe_count|!talent.high_voltage),interrupt_global=1,interrupt_immediate=1
 actions.spellslinger+=/prismatic_bolt
-actions.spellslinger+=/arcane_missiles,if=buff.clearcasting.react,interrupt_if=tick_time>gcd.remains&(buff.overpowered_missiles.react=0|active_enemies>=variable.aoe_count|!talent.high_voltage),interrupt_global=1,interrupt_immediate=1
+actions.spellslinger+=/arcane_orb,if=buff.arcane_charge.stack<(3+(active_enemies>=variable.aoe_count))|(talent.orb_mastery|active_enemies>=(variable.aoe_count+2))&cooldown.arcane_orb.charges_fractional>=(1+0.5*(talent.orb_mastery&active_enemies<variable.aoe_count&buff.arcane_surge.down))
+actions.spellslinger+=/arcane_pulse,if=buff.arcane_charge.stack<3&buff.arcane_surge.down
 actions.spellslinger+=/arcane_blast
 
 actions.sunfury=arcane_missiles,if=buff.clearcasting.react&buff.arcane_salvo.stack<12,chain=1

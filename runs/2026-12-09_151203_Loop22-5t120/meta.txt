@@ -1,5 +1,0 @@
-label:   Loop22-5t120
-profile: apl/S3_Arcane_Spellslinger_Loop22.simc
-options: iterations=10000 target_error=0.1 threads=10 optimal_raid=1 external_buffs.pool= desired_targets=5 max_time=120 vary_combat_length=0
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR (hotfix 2026-12-08/71330, git build midnight 99d9e8f)
-DPS=1481075.7935867978 DPS-Error=1595.8302910183106/0.11% DPS-Range=324757.01944102184/21.93%

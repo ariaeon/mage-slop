@@ -102,6 +102,18 @@
   #hash { display:flex; gap:10px; align-items:flex-start; }
   #hash .hs { word-break:break-all; user-select:all; }
   #hash .copyb { flex:none; }
+  .bd { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:10px 28px; }
+  .bd h4 { margin:0 0 6px; font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.5px; }
+  .bdt { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+  .bdt td, .bdt th { padding:3px 6px; text-align:right; white-space:nowrap; }
+  .bdt th { font-size:11px; color:var(--dim); font-weight:600; text-transform:uppercase; letter-spacing:.4px; }
+  .bdt th.apl { color:var(--apl); }
+  .bdt td.nm { text-align:left; max-width:150px; overflow:hidden; text-overflow:ellipsis; }
+  .bdt td.bar { width:30%; min-width:50px; padding-right:4px; }
+  .bdt td.bar i { display:block; height:8px; border-radius:2px; background:var(--arcane); opacity:.8; }
+  .bdt .sh { color:var(--dim); font-size:11px; margin-left:6px; display:inline-block; width:38px; }
+  .bdt .dimc { color:var(--dim); } .bdt .pos { color:var(--good); } .bdt .neg { color:#ff7a7a; }
+  .bdt td:last-child { font-size:11px; width:38px; }
   .copyb { background:none; border:1px solid var(--line); color:var(--dim); border-radius:6px; padding:3px 9px; font-size:12px; cursor:pointer; }
   .copyb:hover { color:var(--ink); border-color:var(--arcane); }
   .tal.trees { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
@@ -163,6 +175,9 @@
 
 <h2>Timeline <span class="note" id="tlnote"></span></h2>
 <div class="card" style="padding:12px 18px 16px"><div class="subtabs" id="tltabs"></div><iframe class="dash" id="tlframe" title="cast timeline"></iframe><div class="empty" id="notl" hidden></div></div>
+
+<h2>Damage and buffs <span class="note" id="bdnote"></span></h2>
+<div class="card bd" id="breakdown"><div class="empty">loading…</div></div>
 
 <h2>APL rules</h2>
 <div class="card"><div class="subtabs" id="ruletabs"></div><div id="rules"><div class="empty">loading…</div></div></div>
@@ -307,7 +322,8 @@ async function loadSpec() {
   $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => showScenario(b.dataset.id, true));
   showScenario(IDS.includes(Q.get("sc")) ? Q.get("sc") : IDS[0], false);
   await loadResults(apls.filter(n => n.endsWith(".simc")));
-  if (TL) await showScenario(TL.id, false);   // again, now that the results know which APL version is best
+  // again, now that the results know which APL version is best and the newest baseline DPS
+  await showScenario(document.querySelector(".tab.on")?.dataset.id || IDS[0], false);
   await loadProfile();
   await loadRules(apls.filter(n => n.endsWith(".simc")));
 }
@@ -492,7 +508,8 @@ async function showScenario(id, push) {
     chips.push(`<span class="chip warn">no scenarios/${id}.json${m ? ` · ${targets} targets, ${fight} s read from ${real.split("/").pop()}` : ""}</span>`);
   }
 
-  const base = sc.json?.baseline_dps ?? BASELINES[SPEC]?.[id] ?? null;
+  // baseline DPS: the newest sim of this spec's baseline.simc for this scenario (runs/), else the fallbacks
+  const base = RUNS.filter(r => r.scen === id && r.role === "baseline").pop()?.meta.dps ?? sc.json?.baseline_dps ?? BASELINES[SPEC]?.[id] ?? null;
 
   $("chips").innerHTML = chips.join("");
 
@@ -517,12 +534,13 @@ async function showScenario(id, push) {
   const tlFiles = (await list(`${DIR}timeline/${id}`)).filter(n => n.endsWith(".json")).map(n => n.slice(0, -5));
   const legacy = sc.run && !tlFiles.includes("policy") && real ? `${BASE}ppo/timeline/${real.split("/").pop()}.json` : null;
   const hasLegacy = legacy && await exists(legacy);
-  const aplVariants = tlFiles.filter(v => v === "baseline" || APLNAMES.includes(v))   // timelines of deleted APL files are stale.sort((a, b) => a === "baseline" ? -1 : b === "baseline" ? 1 : a.localeCompare(b, undefined, { numeric:true }));
+  const aplVariants = tlFiles.filter(v => v === "baseline" || APLNAMES.includes(v)).sort((a, b) => a === "baseline" ? -1 : b === "baseline" ? 1 : a.localeCompare(b, undefined, { numeric:true }));
   const bestApl = aplVariants.includes(MAIN_APL) ? MAIN_APL : RUNS.filter(r => r.scen === id && r.role !== "policy" && r.role !== "baseline" && aplVariants.includes(r.role)).sort((a, b) => b.meta.dps - a.meta.dps)[0]?.role
     || aplVariants.filter(v => v !== "baseline").pop() || aplVariants[0];
   TL = { id, targets, fight, policy: tlFiles.includes("policy") ? `${DIR}timeline/${id}/policy.json` : hasLegacy ? legacy : null,
          apls: aplVariants, apl: bestApl, best: bestApl, tab: TL?.tab || "policy" };
   drawTimelineTabs();
+  drawBreakdown(id, bestApl || MAIN_APL);
 
   // report slot
   const reps = sc.reports || [];
@@ -622,6 +640,40 @@ function diffList(base, cur) {   // LCS on the action text; neighbouring del+add
   }
   return out;
 }
+// ---------- damage breakdown and buff uptime: our APL next to the policy, from their newest SimC report.json ----------
+const RJ = {};
+const reportJson = dir => RJ[dir] ??= fetch(`${BASE}runs/${dir}/report.json`).then(r => r.ok ? r.json() : null, () => null);
+async function drawBreakdown(id, apl) {
+  const pick = role => RUNS.filter(r => r.scen === id && r.role === role).pop();
+  const runs = [[apl, pick(apl)], ["policy", pick("policy")]].filter(([, r]) => r);
+  if (!runs.length) { $("breakdown").innerHTML = `<div class="empty">no SimC report for this scenario yet</div>`; return; }
+  const reps = await Promise.all(runs.map(([, r]) => reportJson(r.dir)));
+  if (TL?.id !== id) return;   // scenario changed while loading
+  const cols = runs.map(([role, r], k) => ({ role, run: r, p: reps[k]?.sim?.players?.[0] })).filter(c => c.p);
+  if (!cols.length) { $("breakdown").innerHTML = `<div class="empty">no report.json</div>`; return; }
+  const len = c => c.p.collected_data.fight_length.mean;
+  const dmg = c => Object.fromEntries(c.p.stats.filter(s => s.type === "damage" && s.compound_amount > 0).map(s => [s.name, { label: s.spell_name || nice(s.name), v: s.compound_amount / len(c) }]));
+  const buf = c => Object.fromEntries(c.p.buffs.filter(b => b.uptime > 0).map(b => [b.name, { label: b.spell_name || nice(b.name), v: b.uptime }]));
+  const block = (title, maps, fmtv, share) => {
+    const main = maps[0], other = maps[1];
+    const tot = Object.values(main).reduce((a, x) => a + x.v, 0);
+    const top = Math.max(...Object.values(main).map(x => x.v));   // damage bars scale to the top ability, as in WarcraftLogs
+    const keys = [...new Set([...Object.keys(main), ...Object.keys(other || {})])].sort((a, b) => (main[b]?.v ?? 0) - (main[a]?.v ?? 0));
+    const rows = keys.map(k => {
+      const m = main[k]?.v ?? 0, o = other ? other[k]?.v ?? 0 : null, w = share ? m / top * 100 : m;
+      const d = o == null ? "" : share ? (o ? (m / o - 1) * 100 : null) : m - o;
+      const dtxt = o == null ? "" : d == null ? "new" : Math.abs(d) < 0.5 ? "" : `${d > 0 ? "+" : ""}${d.toFixed(share ? 0 : 1)}${share ? "%" : ""}`;
+      return `<tr><td class="nm">${esc((main[k] || other[k]).label)}</td><td class="bar"><i style="width:${Math.min(100, w).toFixed(1)}%"></i></td>`
+        + `<td>${fmtv(m, tot)}</td>${other ? `<td class="dimc">${o ? fmtv(o) : "–"}</td><td class="${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${dtxt}</td>` : ""}</tr>`;
+    }).join("");
+    return `<div><h4>${title}</h4><table class="bdt"><tr><th></th><th></th><th class="apl">${esc(cols[0].role)}</th>${cols[1] ? `<th>${esc(cols[1].role)}</th><th></th>` : ""}</tr>${rows}</table></div>`;
+  };
+  $("bdnote").textContent = "";
+  $("breakdown").innerHTML = block("Damage", cols.map(dmg), (v, tot) => fmt(v) + (tot ? `<span class="sh">${(v / tot * 100).toFixed(1)}%</span>` : ""), true)
+    + block("Buff uptime", cols.map(buf), v => v.toFixed(1) + "%", false);
+  $("breakdown").title = cols.map(c => `${c.role}: ${c.run.dir}`).join("\n") + "\naverage over all SimC iterations";
+}
+
 let RULES = null;
 async function loadRules(aplNames) {
   const files = { baseline: await text(DIR + "baseline.simc") };

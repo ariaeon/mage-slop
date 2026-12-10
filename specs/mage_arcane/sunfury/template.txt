@@ -1,0 +1,42 @@
+# PPO template: Arcane Sunfury, S3 PTR, MID2 Sunfury talents with Resonance (2) instead of Impetus + Consortium's Bauble.
+# Inputs = what a good player looks at. Actions = buttons the network may press (no conditions,
+# so it discovers the rules itself). First action is a plain single-target spell (README requirement).
+# Same buttons as Spellslinger. Sunfury state: Arcane Soul (after Surge) and Spellfire Sphere stacks.
+# Sliver is visible through trinket.1.cooldown.remains (its buff only exists once the use_item action is created).
+version 1
+inputs 22
+buff.arcane_salvo.stack 0 1
+buff.arcane_charge.stack 0 1
+buff.clearcasting.stack 0 1
+buff.clearcasting.react_remains 0 1
+buff.prismatic_bolt.react_remains 0 1
+buff.overpowered_missiles.react_remains 0 1
+cooldown.arcane_orb.charges_fractional 0 1
+buff.arcane_surge.remains 0 1
+cooldown.arcane_surge.remains 0 1
+debuff.touch_of_the_magi.remains 0 1
+cooldown.touch_of_the_magi.remains 0 1
+buff.arcane_soul.remains 0 1
+buff.spellfire_sphere.stack 0 1
+buff.void_focus.stack 0 1
+buff.void_focus.remains 0 1
+buff.intuition.remains 0 1
+trinket.1.cooldown.remains 0 1
+buff.bloodlust.remains 0 1
+mana.pct 0 1
+cooldown.evocation.remains 0 1
+gcd.remains 0 1
+fight_remains 0 1
+actions 12
+arcane_blast
+arcane_missiles
+arcane_barrage
+arcane_orb
+prismatic_bolt
+touch_of_the_magi,use_off_gcd=1
+arcane_surge
+evocation
+use_item,name=sliver_of_resonating_echoes
+potion
+nothing,ctx=6
+nothing,ctx=6,avail=1
