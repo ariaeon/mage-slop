@@ -9,7 +9,10 @@
 
 **AoE**
 1. Barrage at 20+ Salvo
-2. Orb, Bolt, Missiles, Blast
+2. Orb whenever a charge is ready
+3. Prismatic Bolt
+4. Missiles on Clearcasting
+5. Blast
 
 **Both:** Touch right after a Barrage.
 

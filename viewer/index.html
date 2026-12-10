@@ -49,7 +49,8 @@
   .rule .cond { font:12.5px/1.6 ui-monospace, Menlo, monospace; color:#d8d3f5; overflow-wrap:anywhere; }
   .rule > div { min-width:0; }
   .rule .cond .kw { color:var(--apl); font-family:-apple-system, sans-serif; font-size:12px; font-weight:600; padding:0 2px; }
-  .rule .opt { display:inline-block; font:11px ui-monospace, Menlo, monospace; color:var(--dim); background:#1d1938; border-radius:4px; padding:0 5px; margin:2px 4px 0 0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; }
+  .rule .opt { display:inline-block; font:11px ui-monospace, Menlo, monospace; color:var(--dim); background:#1d1938; border-radius:4px; padding:0 5px; margin:2px 4px 0 0; max-width:100%; white-space:normal; word-break:break-word; vertical-align:middle; }
+  .rule .opt .kw { font-size:11px; }
   .rule.add { background:rgba(110,231,168,.07); border-left-color:var(--good); }
   .rule.chg { background:rgba(255,184,77,.07); border-left-color:var(--apl); }
   .rule.del { background:rgba(255,122,122,.06); border-left-color:#ff7a7a; opacity:.75; } .rule.del .ac, .rule.del .cond { text-decoration:line-through; text-decoration-color:#ff7a7a88; }
@@ -78,7 +79,7 @@
   iframe.rep { width:100%; height:720px; border:1px solid var(--line); border-radius:10px; background:#fff; }
   .label { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px; }
   .rt { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:14px; }
-  .rt th, .rt td { padding:8px 12px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  .rt th, .rt td { padding:8px 9px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
   .rt th:first-child, .rt td:first-child { text-align:left; }
   .rt th { color:var(--dim); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
   .rt th small { display:block; text-transform:none; letter-spacing:0; font-weight:400; color:#6e68a0; }
@@ -86,10 +87,23 @@
   .rt a:hover { color:var(--glow); border-bottom-color:var(--glow); }
   .rt td.pos { color:var(--good); } .rt td.neg { color:#ff7a7a; } .rt td.big { font-weight:700; color:var(--glow); }
   .rt td .age { display:block; font-size:11px; color:#6e68a0; }
+  .rt td b { font-weight:650; }
+  .rt td.dimc a { color:var(--dim); }
+  .rt th.apl { color:var(--apl); }
+  .rt td.apl a { font-size:17px; font-weight:700; color:var(--ink); }
+  .rt td.apl a:hover { color:var(--glow); border-bottom-color:var(--glow); }
+  .rt td.apl .gain { display:block; font-size:12px; font-weight:600; }
+  .rt .pos { color:var(--good); } .rt .neg { color:#ff7a7a; }
+  .rt tr:last-child td { border-bottom:none; }
   .rtwrap { overflow-x:auto; }
   .prof { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:14px; }
   .hash { font:11.5px ui-monospace, Menlo, monospace; color:var(--dim); word-break:break-all; background:#110e22; border-radius:6px; padding:6px 8px; margin-bottom:12px; }
   .tal { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+  #hash { display:flex; gap:10px; align-items:flex-start; }
+  #hash .hs { word-break:break-all; user-select:all; }
+  #hash .copyb { flex:none; }
+  .copyb { background:none; border:1px solid var(--line); color:var(--dim); border-radius:6px; padding:3px 9px; font-size:12px; cursor:pointer; }
+  .copyb:hover { color:var(--ink); border-color:var(--arcane); }
   .tal.trees { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
   .tree { background:#110e22; border:1px solid var(--line); border-radius:10px; padding:8px 10px 6px; }
   .tree.hero { border-color:#5a4520; background:#15101a; }
@@ -141,23 +155,23 @@
   <div class="card"><div class="label">Fight settings</div><div id="fights"></div></div>
 </div>
 
+<h2>Notes</h2>
+<div class="card md" id="results"><div class="empty">loading…</div></div>
+
 <div class="tabs" id="tabs"></div>
 <div class="chips" id="chips"></div>
-
-<h2>Training <span class="note" id="trainnote"></span></h2>
-<div class="card" style="padding:16px 18px"><iframe class="dash" id="dash" title="training dashboard"></iframe><div class="empty" id="noruns" hidden></div></div>
 
 <h2>Timeline <span class="note" id="tlnote"></span></h2>
 <div class="card" style="padding:12px 18px 16px"><div class="subtabs" id="tltabs"></div><iframe class="dash" id="tlframe" title="cast timeline"></iframe><div class="empty" id="notl" hidden></div></div>
 
+<h2>APL rules</h2>
+<div class="card"><div class="subtabs" id="ruletabs"></div><div id="rules"><div class="empty">loading…</div></div></div>
+
+<h2>Training <span class="note" id="trainnote"></span></h2>
+<div class="card" style="padding:16px 18px"><iframe class="dash" id="dash" title="training dashboard"></iframe><div class="empty" id="noruns" hidden></div></div>
+
 <h2>Policy report <span class="note" id="repnote"></span></h2>
 <div id="report" class="card"><div class="empty">no report yet</div></div>
-
-<h2>Notes <span class="note">results.md</span></h2>
-<div class="card md" id="results"><div class="empty">loading…</div></div>
-
-<h2>APL rules <span class="note">the hero list and the lines that matter, with the comments above them</span></h2>
-<div class="card"><div class="subtabs" id="ruletabs"></div><div id="rules"><div class="empty">loading…</div></div></div>
 
 <h2>APL versions and spec files</h2>
 <div class="files"><div class="flist" id="flist"></div><div class="src" id="src"><div class="bar"><span>pick a file</span></div></div></div>
@@ -278,7 +292,7 @@ async function loadSpec() {
   IDS = Object.keys(SC).sort((a, b) => { const x = scenKey(a), y = scenKey(b); return x[0] - y[0] || x[1] - y[1] || a.localeCompare(b); });
   for (const id of IDS) SC[id].reports = reports.filter(n => n.startsWith(id + ".") || n === id + "/");
   RESULTS = await text(DIR + "results.md") || "";
-  $("sub").innerHTML = `<code>specs/${SPEC}/</code> · ${IDS.length} scenario${IDS.length === 1 ? "" : "s"} · ${apls.filter(n => n.endsWith(".simc")).length} APL versions`;
+  $("sub").textContent = "";
 
   // files
   const spec = ["baseline.simc", "profile.simc", "template.txt"].filter(n => top.includes(n));
@@ -289,7 +303,7 @@ async function loadSpec() {
   $("flist").querySelectorAll("button").forEach(b => b.onclick = () => showSource(b.dataset.url, b.dataset.url.slice(DIR.length)));
   const first = $("flist").querySelector("button"); if (first) showSource(first.dataset.url, first.dataset.url.slice(DIR.length));
 
-  $("tabs").innerHTML = IDS.map(id => `<button class="tab" data-id="${id}">${esc(SC[id].json?.name || nice(id))}<small>${id}</small></button>`).join("");
+  $("tabs").innerHTML = IDS.map(id => `<button class="tab" data-id="${id}">${esc(SC[id].json?.name || nice(id))}</button>`).join("");
   $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => showScenario(b.dataset.id, true));
   showScenario(IDS.includes(Q.get("sc")) ? Q.get("sc") : IDS[0], false);
   await loadResults(apls.filter(n => n.endsWith(".simc")));
@@ -338,19 +352,23 @@ async function loadResults(aplNames) {
   const newest = (id, role) => RUNS.filter(r => r.scen === id && r.role === role).pop();
   const aplCols = [...new Set(RUNS.map(r => r.role).filter(r => r !== "baseline" && r !== "policy"))].sort((a, b) => a.localeCompare(b, undefined, { numeric:true }));
   const rows = withJson.filter(id => RUNS.some(r => r.scen === id));
-  $("resnote").textContent = `newest sim per APL in runs/ · ${RUNS.length} of ${dirs.length} run folders belong to this spec · click a number for its SimC report`;
+  $("resnote").textContent = ""; $("resnote").title = `newest sim per APL in runs/ · ${RUNS.length} of ${dirs.length} run folders belong to this spec · click a number for its SimC report`;
   if (!rows.length) { $("restable").innerHTML = `<div class="empty">no sims of this spec's baseline, APL versions or policy in runs/ yet</div>`; return; }
   const when = d => { const m = d.match(/^(\d{4})-(\d\d)-(\d\d)_(\d\d)(\d\d)/); return m ? `${m[3]}/${m[2]} ${m[4]}:${m[5]}` : ""; };
-  const cell = r => r ? `<td><a href="${BASE}runs/${r.dir}/report.html" target="_blank" title="${esc(r.dir)}&#10;${esc(r.meta.profile || "")}${r.meta.opts.policy ? "&#10;" + esc(r.meta.opts.policy) : ""}">${fmt(r.meta.dps)}</a><span class="age">${when(r.dir)}</span></td>` : `<td class="empty">–</td>`;
+  const link = (r, inner) => `<a href="${BASE}runs/${r.dir}/report.html" target="_blank" title="${esc(when(r.dir))} · ${esc(r.dir)}&#10;${esc(r.meta.profile || "")}${r.meta.opts.policy ? "&#10;" + esc(r.meta.opts.policy) : ""}">${inner}</a>`;
+  const cell = (r, cls = "") => r ? `<td class="${cls}">${link(r, fmt(r.meta.dps))}</td>` : `<td class="empty">–</td>`;
   const pct = (a, b) => (a / b - 1) * 100;
-  let h = `<div class="rtwrap"><table class="rt"><tr><th>Scenario</th><th>Baseline<small>baseline.simc</small></th>${aplCols.map(c => `<th>${esc(c)}<small>apl/${esc(c)}.simc</small></th>`).join("")}<th>Policy<small>PPO, profile.simc</small></th><th>Best APL vs baseline</th><th>Best APL share of policy</th></tr>`;
+  const opt = (id, k) => ((SC[id].json.simc || []).find(a => a.startsWith(k + "=")) || "").split("=")[1];
+  let h = `<div class="rtwrap"><table class="rt"><tr><th>Scenario</th><th>Baseline</th>${aplCols.map(c => `<th class="apl">${esc(c)}</th>`).join("")}<th>Policy</th><th>Of policy</th></tr>`;
   for (const id of rows) {
     const b = newest(id, "baseline"), p = newest(id, "policy"), apls = aplCols.map(c => newest(id, c));
     const best = apls.filter(Boolean).sort((x, y) => y.meta.dps - x.meta.dps)[0];
-    const vs = best && b ? pct(best.meta.dps, b.meta.dps) : null, share = best && p ? best.meta.dps / p.meta.dps * 100 : null;
-    h += `<tr><td>${esc(SC[id].json.name || id)}<span class="age">${esc(id)}</span></td>${cell(b)}${apls.map(cell).join("")}${cell(p)}`
-      + `<td class="${vs == null ? "" : vs >= 0 ? "pos" : "neg"}">${vs == null ? "–" : `${vs >= 0 ? "+" : ""}${vs.toFixed(1)}%<span class="age">${esc(best.role)}</span>`}</td>`
-      + `<td class="big">${share == null ? "–" : `${share.toFixed(1)}%<span class="age">${esc(best.role)}</span>`}</td></tr>`;
+    const share = best && p ? best.meta.dps / p.meta.dps * 100 : null;
+    const t = opt(id, "desired_targets") || 1, len = opt(id, "max_time");
+    const aplCell = r => { if (!r) return `<td class="empty">–</td>`; const v = b ? pct(r.meta.dps, b.meta.dps) : null;
+      return `<td class="apl">${link(r, fmt(r.meta.dps))}${v == null ? "" : `<span class="gain ${v >= 0 ? "pos" : "neg"}">${v >= 0 ? "+" : ""}${v.toFixed(1)}%</span>`}</td>`; };
+    h += `<tr><td><b>${esc(SC[id].json.name || id)}</b><span class="age">${t} target${t == 1 ? "" : "s"}${len ? ` · ${Math.round(len / 60)} min` : ""}</span></td>${cell(b, "dimc")}${apls.map(aplCell).join("")}${cell(p, "dimc")}`
+      + `<td class="big">${share == null ? "–" : share.toFixed(1) + "%"}</td></tr>`;
   }
   $("restable").innerHTML = h + "</table></div>";
 }
@@ -359,14 +377,15 @@ async function loadResults(aplNames) {
 async function loadProfile() {
   const prof = await text(DIR + "profile.simc") || "";
   const hash = (prof.match(/^talents=(.*)$/m) || [])[1];
-  $("hash").textContent = hash ? "talents=" + hash : "no talents= line in profile.simc";
+  $("hash").innerHTML = hash ? `<button class="copyb">copy</button><span class="hs">${esc(hash)}</span>` : "no talents= line in profile.simc";
+  if (hash) $("hash").querySelector("button").onclick = e => navigator.clipboard.writeText(hash).then(() => { e.target.textContent = "copied"; setTimeout(() => e.target.textContent = "copy", 1500); });
   // fight settings
   $("fights").innerHTML = `<div class="fs">${IDS.map(id => SC[id].json
     ? `<div><b>${esc(SC[id].json.name || id)}</b> <span class="chip">${esc(id)}</span><br>${(SC[id].json.simc || []).map(a => `<span class="chip">${esc(a)}</span>`).join(" ")}</div>`
     : `<div><b>${esc(id)}</b> <span class="chip warn">no scenarios/${esc(id)}.json</span></div>`).join("")}</div>`;
   const src = [...RUNS].reverse().find(r => r.role === "policy") || [...RUNS].reverse()[0];
   if (!src) { $("talents").innerHTML = $("gear").innerHTML = `<div class="empty">needs a sim of this spec in runs/</div>`; return; }
-  $("profnote").innerHTML = `profile.simc · names and gear from <a href="${BASE}runs/${src.dir}/report.html" target="_blank">${esc(src.dir)}</a>`;
+  $("profnote").innerHTML = `<a href="${BASE}runs/${src.dir}/report.html" target="_blank" title="names and gear come from this SimC report: ${esc(src.dir)}">SimC report</a>`;
   const hero = SPEC.split("/")[1].replace(/_/g, " ").toLowerCase();
   // talents: in-game style trees from talent_tree.json (viewer/make_talent_tree.py), else names from the SimC report
   const tt = await fetch(DIR + "talent_tree.json").then(r => r.ok ? r.json() : null, () => null);
@@ -416,7 +435,8 @@ function drawTalentTrees(tt) {
     : n.type === 1 ? `<rect class="nd" x="${x - R}" y="${y - R}" width="${2 * R}" height="${2 * R}" rx="5"/>`
     : `<circle class="nd" cx="${x}" cy="${y}" r="${R}"/>`;
   $("talents").className = "tal trees";
-  $("talnote").innerHTML = `· from talent_tree.json · ${esc(tt.data)} · lines between nodes are approximate (SimC has no edge data)`;
+  $("talnote").innerHTML = ""; $("talents").title = "";
+  $("talnote").parentElement.title = `from talent_tree.json (${tt.data}); lines between nodes are approximate, SimC has no edge data`;
   $("talents").innerHTML = tt.trees.map(t => {
     const cols = Math.max(...t.nodes.map(n => n.col)), rows = Math.max(...t.nodes.map(n => n.row));
     const minc = Math.min(...t.nodes.map(n => n.col));
@@ -431,10 +451,10 @@ function drawTalentTrees(tt) {
         `ptr2.wowhead.com/spell=${e.spell}`].join("|");
       return `<a href="https://ptr2.wowhead.com/spell=${e.spell}" target="_blank" class="${taken ? "on" : ""}${n.granted ? " gr" : ""}" data-tip="${esc(tip)}">`
         + shape(n, x, y) + `<text class="ab" x="${x}" y="${y + 3.5}">${esc(abbr(e.name))}</text>`
-        + (n.granted ? "" : `<text class="rk${taken && n.rank < n.max ? " part" : ""}" x="${x}" y="${y + R + 10}">${n.rank}/${n.max}</text>`) + `</a>`;
+        + (n.granted || n.max === 1 ? "" : `<text class="rk${taken && n.rank < n.max ? " part" : ""}" x="${x}" y="${y + R + 10}">${n.rank}/${n.max}</text>`) + `</a>`;
     }).join("");
     const w = (cols - minc + 1) * S + 8, h = rows * S + 14;
-    return `<details class="tree ${t.kind}" open><summary>${esc(t.name)}${t.kind === "hero" ? " ★ hero tree" : ""} <small>${t.points} points · ${t.nodes.filter(n => n.rank).length}/${t.nodes.length} nodes</small></summary><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}</svg></details>`;
+    return `<details class="tree ${t.kind}" open><summary>${esc(t.name)}<small>${t.points}</small></summary><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}</svg></details>`;
   }).join("");
   let tip = document.querySelector(".ttip"); if (!tip) { tip = document.createElement("div"); tip.className = "ttip"; document.body.appendChild(tip); }
   $("talents").onmousemove = ev => {
@@ -463,7 +483,7 @@ async function showScenario(id, push) {
   const realRel = !sc.run ? null : MANIFEST ? MANIFEST.realpath[rel(runDir)] ?? rel(runDir)
     : ((await fetch(BASE + "__realpath?path=" + encodeURIComponent("/" + rel(runDir))).then(r => r.json(), () => ({}))).path || "").replace(/^\//, "") || null;
   const real = realRel ? BASE + realRel : null;
-  if (sc.json) (sc.json.simc || []).forEach(a => chips.push(`<span class="chip">${esc(a)}</span>`));
+  if (sc.json) {}
   else if (sc.bad) chips.push(`<span class="chip warn">scenarios/${id}.json does not parse</span>`);
   else {
     // no scenario file: fall back to a run folder named run_<targets>t<seconds>
@@ -471,9 +491,9 @@ async function showScenario(id, push) {
     if (m) { targets = +m[1]; fight = +m[2]; }
     chips.push(`<span class="chip warn">no scenarios/${id}.json${m ? ` · ${targets} targets, ${fight} s read from ${real.split("/").pop()}` : ""}</span>`);
   }
-  if (real && real !== runDir) chips.push(`<span class="chip">runs/${id} → ${esc(realRel)}</span>`);
+
   const base = sc.json?.baseline_dps ?? BASELINES[SPEC]?.[id] ?? null;
-  if (base) chips.push(`<span class="chip">baseline ${fmt(base)} DPS</span>`);
+
   $("chips").innerHTML = chips.join("");
 
   // training dashboard
@@ -486,7 +506,7 @@ async function showScenario(id, push) {
     if (sc.json?.rounds) p.set("rounds", sc.json.rounds);
     const src = BASE + "ppo/dashboard.html?" + p;
     if ($("dash").getAttribute("src") !== src) { $("dash").style.height = "300px"; $("dash").src = src; }
-    $("trainnote").textContent = `runs/${id}/log.csv`;
+
   } else {
     $("dash").hidden = true; $("noruns").hidden = false;
     $("noruns").textContent = `no runs/${id}/ yet`;
@@ -506,7 +526,7 @@ async function showScenario(id, push) {
 
   // report slot
   const reps = sc.reports || [];
-  $("repnote").textContent = `report/${id}.*`;
+
   if (!reps.length) $("report").innerHTML = `<div class="empty">no report yet</div>`;
   else {
     const pick = reps.find(n => /\.html?$/.test(n)) || reps.find(n => /\.md$/.test(n)) || reps[0];
@@ -537,7 +557,7 @@ function drawTimelineTabs() {
   if (t.tab === "apl" && !t.apls.length) t.tab = "policy";
   $("tltabs").innerHTML = `<button data-tab="policy"${t.policy ? "" : " disabled"}>Policy</button>`
     + `<button data-tab="apl"${t.apls.length ? "" : " disabled"}>Our APL</button>`
-    + `<span class="sp"></span><span>best of N single fights, same settings as scenarios/${esc(t.id)}.json</span>`;
+    ;
   $("tltabs").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.tab === t.tab); b.onclick = () => { t.tab = b.dataset.tab; drawTimelineTabs(); }; });
   const url = t.tab === "policy" ? t.policy : `${DIR}timeline/${t.id}/${t.apl}.json`;
   const p = new URLSearchParams({ embed: 1, view: "timeline", timeline: url, run: "-" });
@@ -545,7 +565,7 @@ function drawTimelineTabs() {
   const src = BASE + "ppo/dashboard.html?" + p;
   $("tlframe").hidden = false; $("notl").hidden = true;
   if ($("tlframe").getAttribute("src") !== src) { $("tlframe").style.height = "300px"; $("tlframe").src = src; }
-  $("tlnote").textContent = rel(url);
+  $("tlnote").textContent = ""; $("tlframe").title = rel(url) + " · best of N single fights";
 }
 
 // grow the embedded dashboards to their content
@@ -576,12 +596,14 @@ const prettyExpr = e => esc(e).replace(/&amp;/g, ' <span class="kw">and</span> '
 function ruleHtml(e, n, kind, was) {
   const a = splitAction(e.text), cond = a.opts.if, rest = Object.entries(a.opts).filter(([k]) => k !== "if" && k !== "name");
   const tag = kind === "add" ? "new" : kind === "chg" ? "changed" : kind === "del" ? "removed" : "";
-  return `<div class="rule ${kind}" title="${esc(e.text)}"><span class="n">${n ?? ""}</span><div>`
-    + (e.comments || []).map(c => `<div class="cm${/^PPO/i.test(c) || APLNAMES.some(v => c.toLowerCase().startsWith(v.toLowerCase())) ? " ppo" : ""}">${esc(c)}</div>`).join("")
-    + `<span class="ac">${esc(nice(a.name))}</span>${tag ? `<span class="tag">${tag}</span>` : ""}`
+  const own = c => /^PPO/i.test(c) || APLNAMES.some(v => c.toLowerCase().startsWith(v.toLowerCase()));
+  const strip = c => c.replace(new RegExp(`^(${["PPO", ...APLNAMES].map(v => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\s*(\\([^)]*\\))?\\s*:?\\s*`, "i"), (m, _n, sc) => sc ? sc.slice(1, -1) + ": " : "");
+  return `<div class="rule" title="${esc(e.text)}"><span class="n">${n ?? ""}</span><div>`
+    + (e.comments || []).filter(c => RULES.cur === "baseline" || own(c)).map(c => `<div class="cm">${esc(strip(c))}</div>`).join("")
+    + `<span class="ac">${esc(nice(a.name))}</span>`
     + (cond ? `<div class="cond"><span class="kw">if</span> ${prettyExpr(cond)}</div>` : "")
-    + (rest.length ? `<div>${rest.map(([k, v]) => `<span class="opt" title="${esc(k)}=${esc(v)}">${esc(k)}${v ? "=" + esc(v) : ""}</span>`).join("")}</div>` : "")
-    + `</div>${was ? `<div class="was">was: ${esc(was)}</div>` : ""}</div>`;
+    + (rest.length ? `<div>${rest.map(([k, v]) => `<span class="opt">${esc(k)}${v ? "=" + (/[&|<>!]/.test(v) ? prettyExpr(v) : esc(v)) : ""}</span>`).join("")}</div>` : "")
+    + `</div></div>`;
 }
 function diffList(base, cur) {   // LCS on the action text; neighbouring del+add of the same action = changed
   const B = base.map(e => e.text), C = cur.map(e => e.text), L = Array.from({ length: B.length + 1 }, () => new Array(C.length + 1).fill(0));
@@ -614,24 +636,22 @@ async function loadRules(aplNames) {
 }
 function drawRules() {
   const R = RULES, hero = SPEC.split("/")[1], focus = RULE_FOCUS[SPEC] || {};
-  $("ruletabs").innerHTML = R.vers.map(v => `<button data-v="${v}" class="${v === R.cur ? "on" : ""}">${v === "baseline" ? "baseline" : esc(v)}</button>`).join("")
-    + `<span class="sp"></span><label><input type="checkbox" id="rdiff"${R.diff ? " checked" : ""}> diff vs baseline.simc</label>`;
+  $("ruletabs").innerHTML = R.vers.map(v => `<button data-v="${v}" class="${v === R.cur ? "on" : ""}">${esc(v)}</button>`).join("");
   $("ruletabs").querySelectorAll("button").forEach(b => b.onclick = () => { R.cur = b.dataset.v; drawRules(); });
-  $("rdiff").onchange = () => { R.diff = $("rdiff").checked; drawRules(); };
   const cur = R.parsed[R.cur], base = R.parsed.baseline || {}, diff = R.diff && R.cur !== "baseline";
   const names = [...new Set([...Object.keys(cur), ...(diff ? Object.keys(base) : [])])];
   const order = [hero, ...names.filter(n => n !== hero)];
   let h = "";
   for (const list of order) {
     const rows = diff ? diffList(base[list] || [], cur[list] || []) : (cur[list] || []).map((e, k) => ({ kind: "", e, n: k + 1 }));
-    const keep = rows.filter(r => list === hero || r.kind || (focus[list] || []).includes(splitAction(r.e.text).name.replace(/^use_item /, "")));
+    const keep = rows.filter(r => r.kind !== "del").filter(r => list === hero || r.kind || (focus[list] || []).includes(splitAction(r.e.text).name.replace(/^use_item /, "")));
     if (!keep.length) continue;
     const full = list === hero;
-    h += `<h4>${full ? "Hero list" : "From"} <code>actions.${esc(list)}</code>${full ? "" : ` <span style="text-transform:none;letter-spacing:0">(${keep.length} of ${(cur[list] || []).length} lines)</span>`}</h4>`
+    h += `<h4 title="actions.${esc(list)}${full ? "" : ` · ${keep.length} of ${(cur[list] || []).length} lines`}">${esc(nice(list))}</h4>`
       + keep.map(r => ruleHtml(r.e, r.n, r.kind, r.was)).join("");
   }
   const changed = diff ? order.reduce((k, l) => k + diffList(base[l] || [], cur[l] || []).filter(r => r.kind).length, 0) : null;
-  $("rules").innerHTML = `<div class="sub" style="margin:0 0 12px">${R.cur === "baseline" ? "baseline.simc" : `apl/${esc(R.cur)}.simc`}${changed != null ? ` · ${changed} line${changed === 1 ? "" : "s"} differ from baseline.simc` : ""}</div><div class="rl">${h || '<div class="empty">no hero list or changed lines</div>'}</div>`;
+  $("rules").innerHTML = `<div class="rl">${h || '<div class="empty">no hero list or changed lines</div>'}</div>`;
 }
 
 // Collapsible sections: click a heading to fold everything up to the next heading (or the scenario tabs).

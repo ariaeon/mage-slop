@@ -88,9 +88,9 @@
 <div class="tlbar">
   <span>Zoom <button id="zout">−</button> <button id="zin">+</button> <button id="zfit">fit</button></span>
   <label><input type="checkbox" id="allbuffs"> show all buffs</label>
-  <span><span class="sw" style="background:rgba(255,184,77,.5)"></span>Arcane Surge window</span>
-  <span><span class="sw" style="background:rgba(181,124,255,.6)"></span>Touch of the Magi window</span>
-  <span>◆ instant · bar = cast time · striped = channel · <span style="color:var(--apl)">◇ early Barrage</span> (number = salvo stacks spent)</span>
+  <span><span class="sw" style="background:rgba(255,184,77,.5)"></span>Surge</span>
+  <span><span class="sw" style="background:rgba(181,124,255,.6)"></span>Touch</span>
+  <span title="◆ instant · bar = cast time · striped = channel · number = salvo stacks spent"><span style="color:var(--apl)">◇ early Barrage</span></span>
 </div>
 <div class="tl" id="tl"><div class="tl-labels" id="tll"></div><div class="tl-scroll" id="tls"><div class="tl-inner" id="tli"></div></div></div>
 <div class="tip" id="tip"></div>
@@ -324,7 +324,8 @@ $("tli").addEventListener("mouseleave", () => { $("tip").style.display = "none";
 
 if (VIEW !== "training") fetch(`${TIMELINE}?${Date.now()}`).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
   TL = d;
-  $("tlsub").textContent = `Best of ${d.seeds} simulated fights with ${d.source || d.policy}${d.simc ? ` (${d.simc})` : ""} · ${fmt(d.dps)} DPS (median fight ${fmt(d.dps_median)}, worst ${fmt(d.dps_min)}) · ${d.targets} target${d.targets > 1 ? "s" : ""}, ${d.length} s · seed ${d.seed} · made ${d.generated}. Hover a cast for details; drag the scrollbar or zoom in to read single GCDs.`;
+  $("tlsub").textContent = `Best of ${d.seeds} fights: ${fmt(d.dps)} DPS (median ${fmt(d.dps_median)})`;
+  $("tlsub").title = `${d.source || d.policy}${d.simc ? ` (${d.simc})` : ""} · worst ${fmt(d.dps_min)} · ${d.targets} target${d.targets > 1 ? "s" : ""}, ${d.length} s · seed ${d.seed} · made ${d.generated}. Hover a cast for details.`;
   fitZoom(); PPS = Math.max(PPS, 12); drawTimeline();
 }).catch(() => {
   $("tlsub").innerHTML = Q.get("embed") ? `No timeline for this scenario yet.`
