@@ -40,12 +40,14 @@
   .row.sep { border-bottom:1px solid #3a3466; }
   .tl-labels .row { display:flex; align-items:center; padding:0 12px; font-size:12px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .tl-labels .row .dot { width:9px; height:9px; border-radius:2px; margin-right:8px; flex:none; }
+  .fold { cursor:pointer; } .fold:hover { color:var(--ink); }
   .tl-labels .row.group { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.8px; }
   .cast { position:absolute; top:4px; height:15px; border-radius:3px; min-width:3px; }
   .cast.instant { width:9px !important; margin-left:-4px; transform:rotate(45deg) scale(.72); border-radius:1px; }
   .cast.early { opacity:.55; outline:1.5px solid var(--apl); outline-offset:1px; }
   .stk { position:absolute; top:-1px; margin-left:7px; font-size:9px; color:var(--dim); pointer-events:none; font-variant-numeric:tabular-nums; }
   .stk.early { color:var(--apl); }
+  .cast.opm { outline:2px solid #ff5fd2; outline-offset:1px; box-shadow:0 0 6px #ff5fd2; }
   .cast.channel { background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 2px, transparent 2px 8px); }
   .buff { position:absolute; top:5px; height:13px; border-radius:3px; opacity:.85; font-size:10px; line-height:13px; color:#0d0b1a; padding-left:3px; overflow:hidden; white-space:nowrap; }
   .tick { position:absolute; top:0; bottom:0; border-left:1px solid #2b2650; }
@@ -91,6 +93,7 @@
   <span><span class="sw" style="background:rgba(255,184,77,.5)"></span>Surge</span>
   <span><span class="sw" style="background:rgba(181,124,255,.6)"></span>Touch</span>
   <span title="◆ instant · bar = cast time · striped = channel · number = salvo stacks spent"><span style="color:var(--apl)">◇ early Barrage</span></span>
+  <span style="color:#ff5fd2">▭ Overpowered Missiles</span>
 </div>
 <div class="tl" id="tl"><div class="tl-labels" id="tll"></div><div class="tl-scroll" id="tls"><div class="tl-inner" id="tli"></div></div></div>
 <div class="tip" id="tip"></div>
@@ -107,7 +110,7 @@ const RUN = Q.get("run") || "run_5t120";
 const SCEN = (RUN.match(/run_(\d+)t(\d+)/) || [0, 5, 120]).slice(1).map(Number);
 const TARGETS = +(Q.get("targets") || SCEN[0]);
 const FIGHT = +(Q.get("fight") || SCEN[1]);
-const APL_BASE = { "5t120": 1481076, "1t300": 287280, "5t300": 1282143 };   // Loop22 DPS per scenario (fixed-length fights)
+const APL_BASE = { "1t300": 283409, "5t300": 1280377 };   // Spellslinger baseline (SimC default APL) DPS per scenario (fixed-length fights)
 // the Spellslinger numbers in APL_BASE only apply to the standalone dashboard (no run= from the viewer)
 const APL = +(Q.get("apl") || (Q.get("embed") ? 0 : APL_BASE[`${TARGETS}t${FIGHT}`]) || 0) || null;
 const APLNAME = Q.get("aplname") || "Loop22";
@@ -140,7 +143,7 @@ function draw(rows, randomDps) {
   const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4)));
   const nice = [1,2,2.5,5,10].map(k => k*step).find(k => (hi - lo) / k <= 6);
   for (let v = Math.ceil(lo / nice) * nice; v <= hi; v += nice)
-    s += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b2650"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${(v/1e6).toFixed(2)}M</text>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b2650"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${Math.round(v/1e3).toLocaleString("en-US")}k</text>`;
   for (let r = 0; r <= maxRound; r += 50)
     s += `<text x="${X(r)}" y="${H-12}" text-anchor="middle">${r}</text>`;
   s += `<text x="${W-R}" y="${H-12}" text-anchor="end" style="fill:#6e68a0">round →</text>`;
@@ -258,19 +261,21 @@ function drawTimeline() {
     g += `<polygon points="0,${Y(0)} ${p} ${W},${Y(0)}" fill="${COLORS[name]}" fill-opacity=".18"/><polyline points="${p}" fill="none" stroke="${COLORS[name]}" stroke-width="1.5"/></svg>`;
     return g;
   };
-  add("Buffs", "", "group");
+  const open = localStorage.getItem("tl.buffs") === "1";   // buff bars fold away; the Salvo and Charges graphs stay
+  add(`<span class="fold" id="bufffold">${open ? "▾" : "▸"} Buffs</span>`, "", "group");
   const salvoMax = Math.max(25, ...(d.buffs.arcane_salvo || []).map(p => p[1]));
   add("Arcane Salvo stacks", graph("arcane_salvo", salvoMax, 54, [22, 25].filter(v => v <= salvoMax)), "tall", COLORS.arcane_salvo);
   add("Arcane Charges", graph("arcane_charge", 4, 34, [4]), "mid", COLORS.arcane_charge);
   const buffNames = $("allbuffs").checked
     ? Object.keys(d.buffs).filter(b => b !== "arcane_salvo" && b !== "arcane_charge").sort((a, b) => (KEY_BUFFS.indexOf(a) + 1 || 99) - (KEY_BUFFS.indexOf(b) + 1 || 99) || a.localeCompare(b))
     : KEY_BUFFS.filter(b => d.buffs[b]);
-  buffNames.forEach((b, i) => {
+  if (open) buffNames.forEach((b, i) => {
     const col = COLORS[b] || "#8c84c4";
     const segs = segments(d.buffs[b], len).map(([a, z, s]) =>
       `<div class="buff" style="left:${a*PPS}px;width:${Math.max(2,(z-a)*PPS)}px;background:${col}" data-tip="${nice(b)}|${mmss(a)} → ${mmss(z)} (${(z-a).toFixed(1)} s)${s > 1 ? `|${s} stacks` : ""}">${s > 1 && (z-a)*PPS > 12 ? s : ""}</div>`).join("");
     add(nice(b), segs, i === buffNames.length - 1 ? "sep" : "", col);
   });
+  // stacks of a buff at time t, from its [time, stacks] change points
   // casts
   add("Casts", "", "group");
   for (const a of d.abilities) {
@@ -281,12 +286,14 @@ function drawTimeline() {
       const dur = c.e - c.s, inst = dur < 0.01, ch = a === "arcane_missiles" || a === "evocation";
       const at = c.at || {};
       const sv = at.arcane_salvo ?? 0, bar = a === "arcane_barrage", early = bar && sv < salvoMax;
+      const opm = a === "arcane_missiles" && Math.max(stackAt(d.buffs.overpowered_missiles || [], c.s - 0.001), stackAt(d.buffs.overpowered_missiles || [], c.s)) > 0;
       const tip = [`${nice(a)} #${i+1}`,
         bar ? `Salvo ${sv}/${salvoMax} · ${early ? `early (${salvoMax - sv} short)` : "full"}` : "",
+        opm ? "Overpowered Missiles" : "",
         `${mmss(c.s)}${inst ? " · instant" : ` → ${mmss(c.e)} · ${ch ? "channel" : "cast"} ${dur.toFixed(2)} s`}`,
         c.dmg ? `damage ${fmt(c.dmg)}` : "",
         `salvo ${at.arcane_salvo ?? 0} · charges ${at.arcane_charge ?? 0}${at.clearcasting ? ` · clearcasting ${at.clearcasting}` : ""}`].filter(Boolean).join("|");
-      return `<div class="cast${inst ? " instant" : ""}${ch ? " channel" : ""}${early ? " early" : ""}" style="left:${c.s*PPS}px;width:${Math.max(3, dur*PPS)}px;background:${col}" data-tip="${tip}"></div>`
+      return `<div class="cast${inst ? " instant" : ""}${ch ? " channel" : ""}${early ? " early" : ""}${opm ? " opm" : ""}" style="left:${c.s*PPS}px;width:${Math.max(3, dur*PPS)}px;background:${col}" data-tip="${tip}"></div>`
         + (bar && (early || PPS >= 30) ? `<div class="stk${early ? " early" : ""}" style="left:${c.s*PPS}px">${sv}</div>` : "");
     }).join("");
     add(`${nice(a)} <span style="color:var(--dim);margin-left:6px">${cs.length}</span>`, html, "", col);
@@ -308,6 +315,7 @@ function zoom(f) {
 $("zin").onclick = () => zoom(1.6); $("zout").onclick = () => zoom(1/1.6);
 $("zfit").onclick = () => { fitZoom(); drawTimeline(); };
 $("allbuffs").onchange = () => TL && drawTimeline();
+document.addEventListener("click", e => { if (e.target.closest("#bufffold")) { localStorage.setItem("tl.buffs", localStorage.getItem("tl.buffs") === "1" ? "" : "1"); drawTimeline(); } });
 
 $("tli").addEventListener("mousemove", e => {
   const r = $("tli").getBoundingClientRect(), x = e.clientX - r.left, t = x / PPS;

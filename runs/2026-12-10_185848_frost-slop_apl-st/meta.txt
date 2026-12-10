@@ -1,0 +1,6 @@
+label:   frost-slop_apl-st
+profile: specs/mage_frost/spellslinger/apl/slop_apl.simc
+options: iterations=10000 target_error=0.1 threads=10 optimal_raid=1 external_buffs.pool= desired_targets=1 max_time=300 vary_combat_length=0
+simc:    simc/engine/simc
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR (hotfix 2026-12-08/71330, git build midnight 99d9e8f)
+DPS=304205.2432269159 DPS-Error=299.60912128923337/0.10% DPS-Range=26803.10275525329/8.81%

@@ -1,0 +1,38 @@
+# PPO template: Frost Spellslinger, S3 PTR, the user's Frost talents, Crit/Mastery gear with Sliver.
+# Inputs = what a good player looks at. Actions = buttons the network may press (no conditions,
+# so it discovers the rules itself). First action is a plain single-target spell (README requirement).
+# Frost is mostly a priority list; the key state is Freezing stacks on the target (Shatter / Ice Lance).
+version 1
+inputs 20
+debuff.freezing.stack 0 1
+debuff.freezing.remains 0 1
+buff.fingers_of_frost.stack 0 1
+buff.fingers_of_frost.react_remains 0 1
+buff.brain_freeze.react_remains 0 1
+buff.thermal_void.remains 0 1
+buff.icicles.stack 0 1
+buff.glacial_spike.react_remains 0 1
+buff.hand_of_frost.remains 0 1
+buff.splinterstorm.remains 0 1
+buff.permafrost_lances.remains 0 1
+buff.brainstorm.stack 0 1
+cooldown.frozen_orb.remains 0 1
+cooldown.flurry.charges_fractional 0 1
+cooldown.ray_of_frost.charges_fractional 0 1
+trinket.1.cooldown.remains 0 1
+buff.bloodlust.remains 0 1
+gcd.remains 0 1
+fight_remains 0 1
+active_enemies 0 1
+actions 11
+frostbolt
+ice_lance
+flurry
+frozen_orb
+glacial_spike
+ray_of_frost
+blizzard
+use_item,name=sliver_of_resonating_echoes
+potion
+nothing,ctx=6
+nothing,ctx=6,avail=1

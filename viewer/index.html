@@ -200,7 +200,7 @@ const fmt = n => Math.round(n).toLocaleString("en-US");
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const nice = s => s.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()).replace(/ (Of|The|And|In|On)(?= )/g, m => m.toLowerCase());
 // Fallback baselines (DPS of baseline.simc per scenario) until scenarios/<id>.json carries "baseline_dps".
-const BASELINES = { "mage_arcane/spellslinger": { st: 287280, aoe: 1282143 } };
+const BASELINES = {};
 
 // Where the project root is: "/" from viewer/serve.py, "/<repo>/" on GitHub Pages.
 const BASE = location.pathname.replace(/viewer\/[^/]*$/, "");
@@ -534,9 +534,10 @@ async function showScenario(id, push) {
   const tlFiles = (await list(`${DIR}timeline/${id}`)).filter(n => n.endsWith(".json")).map(n => n.slice(0, -5));
   const legacy = sc.run && !tlFiles.includes("policy") && real ? `${BASE}ppo/timeline/${real.split("/").pop()}.json` : null;
   const hasLegacy = legacy && await exists(legacy);
-  const aplVariants = tlFiles.filter(v => v === "baseline" || APLNAMES.includes(v)).sort((a, b) => a === "baseline" ? -1 : b === "baseline" ? 1 : a.localeCompare(b, undefined, { numeric:true }));
+  // "Our APL" = our own APL versions only (apl/<v>.simc), never baseline.simc: no own APL yet means no tab
+  const aplVariants = tlFiles.filter(v => v !== "baseline" && APLNAMES.includes(v)).sort((a, b) => a.localeCompare(b, undefined, { numeric:true }));
   const bestApl = aplVariants.includes(MAIN_APL) ? MAIN_APL : RUNS.filter(r => r.scen === id && r.role !== "policy" && r.role !== "baseline" && aplVariants.includes(r.role)).sort((a, b) => b.meta.dps - a.meta.dps)[0]?.role
-    || aplVariants.filter(v => v !== "baseline").pop() || aplVariants[0];
+    || aplVariants[aplVariants.length - 1] || null;
   TL = { id, targets, fight, policy: tlFiles.includes("policy") ? `${DIR}timeline/${id}/policy.json` : hasLegacy ? legacy : null,
          apls: aplVariants, apl: bestApl, best: bestApl, tab: TL?.tab || "policy" };
   drawTimelineTabs();
@@ -574,7 +575,7 @@ function drawTimelineTabs() {
   if (t.tab === "policy" && !t.policy) t.tab = "apl";
   if (t.tab === "apl" && !t.apls.length) t.tab = "policy";
   $("tltabs").innerHTML = `<button data-tab="policy"${t.policy ? "" : " disabled"}>Policy</button>`
-    + `<button data-tab="apl"${t.apls.length ? "" : " disabled"}>Our APL</button>`
+    + `<button data-tab="apl"${t.apls.length ? "" : ` disabled title="no apl/${MAIN_APL}.simc timeline for this spec yet"`}>Our APL</button>`
     ;
   $("tltabs").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.tab === t.tab); b.onclick = () => { t.tab = b.dataset.tab; drawTimelineTabs(); }; });
   const url = t.tab === "policy" ? t.policy : `${DIR}timeline/${t.id}/${t.apl}.json`;
@@ -588,7 +589,7 @@ function drawTimelineTabs() {
 
 // grow the embedded dashboards to their content
 setInterval(() => {
-  for (const f of [$("dash"), $("tlframe")]) try { const h = f.contentDocument?.documentElement.scrollHeight; if (h && Math.abs(f.offsetHeight - h) > 4) f.style.height = h + "px"; } catch {}
+  for (const f of [$("dash"), $("tlframe")]) try { const b = f.contentDocument?.body, h = b && Math.ceil(b.getBoundingClientRect().height + parseFloat(getComputedStyle(b).marginTop) + parseFloat(getComputedStyle(b).marginBottom)); if (h && Math.abs(f.offsetHeight - h) > 4) f.style.height = h + "px"; } catch {}
 }, 500);
 
 // ---------- APL rules: the hero list in full, plus focus/changed lines of other lists, diffed against baseline.simc ----------

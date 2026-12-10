@@ -1,0 +1,6 @@
+label:   sunfury-policy-st
+profile: specs/mage_arcane/sunfury/profile.simc
+options: iterations=10000 target_error=0.1 threads=10 optimal_raid=1 external_buffs.pool= policy=ppo/run_sf_1t300/policy_final_frozen_r299.txt desired_targets=1 max_time=300 vary_combat_length=0
+simc:    simc-ppo/engine/simc
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR (hotfix 2026-12-08/71330)
+DPS=328960.0770705064 DPS-Error=326.1164176957145/0.10% DPS-Range=50782.99464404024/15.44%

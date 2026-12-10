@@ -1,0 +1,4 @@
+{
+  "name": "AoE, 5 targets",
+  "simc": ["desired_targets=5", "max_time=300", "vary_combat_length=0", "optimal_raid=1", "external_buffs.pool="]
+}
