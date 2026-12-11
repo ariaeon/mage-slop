@@ -2,6 +2,7 @@
 # Inputs = what a good player looks at. Actions = buttons the network may press (no conditions,
 # so it discovers the rules itself). First action is a plain single-target spell (README requirement).
 # Frost is mostly a priority list; the key state is Freezing stacks on the target (Shatter / Ice Lance).
+# 12.2 tier: Frozen Orb bolts fire Void Bolts (2pc) that can launch a Void Comet (4pc, 1s internal cooldown) which shatters Freezing; Frozen Orb timing covers it.
 version 1
 inputs 20
 debuff.freezing.stack 0 1
