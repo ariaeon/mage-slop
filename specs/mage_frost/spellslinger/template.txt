@@ -25,7 +25,9 @@ buff.bloodlust.remains 0 1
 gcd.remains 0 1
 fight_remains 0 1
 active_enemies 0 1
-actions 11
+# Talent-gated buttons (comet_storm, ice_nova, cone_of_cold) are listed so builds that take them can use them;
+# without the talent the button is never available.
+actions 14
 frostbolt
 ice_lance
 flurry
@@ -35,5 +37,8 @@ ray_of_frost
 blizzard
 use_item,name=sliver_of_resonating_echoes
 potion
+comet_storm
+ice_nova
+cone_of_cold
 nothing,ctx=6
 nothing,ctx=6,avail=1

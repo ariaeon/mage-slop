@@ -85,15 +85,12 @@
 </div>
 
 <div class="timeline">
-<h2>Best fight: every cast, second by second</h2>
+<h2>One fight: every cast, second by second</h2>
 <div class="sub" id="tlsub" style="margin-bottom:0">loading…</div>
 <div class="tlbar">
   <span>Zoom <button id="zout">−</button> <button id="zin">+</button> <button id="zfit">fit</button></span>
   <label><input type="checkbox" id="allbuffs"> show all buffs</label>
-  <span><span class="sw" style="background:rgba(255,184,77,.5)"></span>Surge</span>
-  <span><span class="sw" style="background:rgba(181,124,255,.6)"></span>Touch</span>
-  <span title="◆ instant · bar = cast time · striped = channel · number = salvo stacks spent"><span style="color:var(--apl)">◇ early Barrage</span></span>
-  <span style="color:#ff5fd2">▭ Overpowered Missiles</span>
+  <span id="tllegend" style="display:contents"></span>
 </div>
 <div class="tl" id="tl"><div class="tl-labels" id="tll"></div><div class="tl-scroll" id="tls"><div class="tl-inner" id="tli"></div></div></div>
 <div class="tip" id="tip"></div>
@@ -219,9 +216,32 @@ const COLORS = { arcane_blast:"#d58bff", arcane_missiles:"#7fb8ff", arcane_barra
   presence_of_mind:"#c9b8ff", use_item_sliver_of_resonating_echoes:"#6ee7a8", potion:"#ffd36e", mirror_image:"#a9b6d8",
   arcane_salvo:"#e2c6ff", arcane_charge:"#b57cff", clearcasting:"#7fb8ff", overpowered_missiles:"#9fc8ff",
   intuition:"#ffd36e", void_focus:"#c39bff", bloodlust:"#ff8a6e", lights_potential:"#ffd36e",
-  sliver_of_resonating_echoes:"#6ee7a8" };
-const KEY_BUFFS = ["clearcasting","touch_of_the_magi","arcane_surge","overpowered_missiles","prismatic_bolt","intuition",
-  "void_focus","bloodlust","lights_potential","sliver_of_resonating_echoes"];
+  sliver_of_resonating_echoes:"#6ee7a8",
+  frostbolt:"#7fb8ff", ice_lance:"#9fe6ff", flurry:"#c9b8ff", frozen_orb:"#6ee7d8", glacial_spike:"#5fa8ff", ray_of_frost:"#b57cff",
+  blizzard:"#8fd3ff", comet_storm:"#ffb84d", freezing:"#9fe6ff", icicles:"#7fb8ff", fingers_of_frost:"#9fe6ff", brain_freeze:"#c9b8ff",
+  thermal_void:"#ff9fe0", glacial_spike_buff:"#5fa8ff", splinterstorm:"#6ee7a8", hand_of_frost:"#8fd3ff", permafrost_lances:"#a9b6d8" };
+// what the timeline draws per spec: stack graphs on top, buff bars, shaded windows, the marked cast and the hover state
+const SPECS = {
+  arcane: {
+    graphs: d => { const m = Math.max(25, ...(d.buffs.arcane_salvo || []).map(p => p[1]));
+      return [["arcane_salvo", "Arcane Salvo stacks", m, 54, [22, 25].filter(v => v <= m)], ["arcane_charge", "Arcane Charges", 4, 34, [4]]]; },
+    keyBuffs: ["clearcasting","touch_of_the_magi","arcane_surge","overpowered_missiles","prismatic_bolt","intuition","void_focus","bloodlust","lights_potential","sliver_of_resonating_echoes"],
+    windows: [["arcane_surge", "rgba(255,184,77,.08)", "rgba(255,184,77,.5)", "Surge"], ["touch_of_the_magi", "rgba(181,124,255,.13)", "rgba(181,124,255,.6)", "Touch"]],
+    channels: ["arcane_missiles", "evocation"],
+    legend: `<span title="◆ instant · bar = cast time · striped = channel · number = salvo stacks spent"><span style="color:var(--apl)">◇ early Barrage</span></span><span style="color:#ff5fd2">▭ Overpowered Missiles</span>`,
+    state: at => `salvo ${at.arcane_salvo ?? 0} · charges ${at.arcane_charge ?? 0}${at.clearcasting ? ` · clearcasting ${at.clearcasting}` : ""}`,
+  },
+  frost: {
+    graphs: () => [["freezing", "Freezing (target)", 20, 54, [6, 12, 20]], ["icicles", "Icicles", 5, 34, [5]]],
+    keyBuffs: ["fingers_of_frost","brain_freeze","thermal_void","glacial_spike","splinterstorm","hand_of_frost","permafrost_lances","bloodlust","sliver_of_resonating_echoes"],
+    windows: [["thermal_void", "rgba(255,159,224,.10)", "rgba(255,159,224,.55)", "Thermal Void"], ["bloodlust", "rgba(255,138,110,.06)", "rgba(255,138,110,.45)", "Bloodlust"]],
+    channels: ["ray_of_frost"],
+    legend: `<span title="◆ instant · bar = cast time · striped = channel · number = Freezing on the target when the Lance was cast"><span style="color:var(--apl)">◇ Lance below 6 Freezing, no Fingers</span></span><span style="color:#ff5fd2">▭ Fingers of Frost Lance</span>`,
+    state: at => `freezing ${at.freezing ?? 0} · fingers ${at.fingers_of_frost ?? 0} · icicles ${at.icicles ?? 0}${at.brain_freeze ? " · brain freeze" : ""}${at.thermal_void ? " · thermal void" : ""}`,
+  },
+};
+const specOf = d => d.buffs.arcane_salvo || d.abilities.includes("arcane_blast") ? "arcane"
+  : d.abilities.includes("frostbolt") || d.abilities.includes("ice_lance") ? "frost" : "arcane";
 const nice = s => s.replace(/^use_item_/, "").split("_").map(w => w === "of" || w === "the" ? w : w[0].toUpperCase() + w.slice(1)).join(" ");
 const mmss = t => `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,"0")}`;
 let TL = null, PPS = 0;
@@ -261,16 +281,17 @@ function drawTimeline() {
     g += `<polygon points="0,${Y(0)} ${p} ${W},${Y(0)}" fill="${COLORS[name]}" fill-opacity=".18"/><polyline points="${p}" fill="none" stroke="${COLORS[name]}" stroke-width="1.5"/></svg>`;
     return g;
   };
-  const open = localStorage.getItem("tl.buffs") === "1";   // buff bars fold away; the Salvo and Charges graphs stay
+  const S = SPECS[specOf(d)], KEY_BUFFS = S.keyBuffs, graphs = S.graphs(d), graphed = graphs.map(g => g[0]);
+  $("tllegend").innerHTML = S.windows.map(w => `<span><span class="sw" style="background:${w[2]}"></span>${w[3]}</span>`).join("") + S.legend;
+  const open = localStorage.getItem("tl.buffs") === "1";   // buff bars fold away; the stack graphs stay
   add(`<span class="fold" id="bufffold">${open ? "▾" : "▸"} Buffs</span>`, "", "group");
-  const salvoMax = Math.max(25, ...(d.buffs.arcane_salvo || []).map(p => p[1]));
-  add("Arcane Salvo stacks", graph("arcane_salvo", salvoMax, 54, [22, 25].filter(v => v <= salvoMax)), "tall", COLORS.arcane_salvo);
-  add("Arcane Charges", graph("arcane_charge", 4, 34, [4]), "mid", COLORS.arcane_charge);
+  graphs.forEach(([name, label, max, hgt, lines], i) => add(label, graph(name, max, hgt, lines), i ? "mid" : "tall", COLORS[name]));
+  const salvoMax = graphs[0][2];
   const buffNames = $("allbuffs").checked
-    ? Object.keys(d.buffs).filter(b => b !== "arcane_salvo" && b !== "arcane_charge").sort((a, b) => (KEY_BUFFS.indexOf(a) + 1 || 99) - (KEY_BUFFS.indexOf(b) + 1 || 99) || a.localeCompare(b))
+    ? Object.keys(d.buffs).filter(b => !graphed.includes(b)).sort((a, b) => (KEY_BUFFS.indexOf(a) + 1 || 99) - (KEY_BUFFS.indexOf(b) + 1 || 99) || a.localeCompare(b))
     : KEY_BUFFS.filter(b => d.buffs[b]);
   if (open) buffNames.forEach((b, i) => {
-    const col = COLORS[b] || "#8c84c4";
+    const col = (b === "glacial_spike" ? COLORS.glacial_spike_buff : COLORS[b]) || "#8c84c4";
     const segs = segments(d.buffs[b], len).map(([a, z, s]) =>
       `<div class="buff" style="left:${a*PPS}px;width:${Math.max(2,(z-a)*PPS)}px;background:${col}" data-tip="${nice(b)}|${mmss(a)} → ${mmss(z)} (${(z-a).toFixed(1)} s)${s > 1 ? `|${s} stacks` : ""}">${s > 1 && (z-a)*PPS > 12 ? s : ""}</div>`).join("");
     add(nice(b), segs, i === buffNames.length - 1 ? "sep" : "", col);
@@ -283,23 +304,25 @@ function drawTimeline() {
     if (!cs.length) continue;
     const col = COLORS[a] || "#b57cff";
     const html = cs.map((c, i) => {
-      const dur = c.e - c.s, inst = dur < 0.01, ch = a === "arcane_missiles" || a === "evocation";
-      const at = c.at || {};
-      const sv = at.arcane_salvo ?? 0, bar = a === "arcane_barrage", early = bar && sv < salvoMax;
-      const opm = a === "arcane_missiles" && Math.max(stackAt(d.buffs.overpowered_missiles || [], c.s - 0.001), stackAt(d.buffs.overpowered_missiles || [], c.s)) > 0;
+      const dur = c.e - c.s, inst = dur < 0.01, ch = S.channels.includes(a);
+      const at = c.at || {}, frost = S === SPECS.frost;
+      const sv = frost ? (at.freezing ?? 0) : (at.arcane_salvo ?? 0), bar = frost ? a === "ice_lance" : a === "arcane_barrage";
+      const fof = frost && bar && (at.fingers_of_frost ?? 0) > 0;
+      const early = bar && (frost ? !fof && sv < 6 : sv < salvoMax);
+      const opm = frost ? fof : a === "arcane_missiles" && Math.max(stackAt(d.buffs.overpowered_missiles || [], c.s - 0.001), stackAt(d.buffs.overpowered_missiles || [], c.s)) > 0;
       const tip = [`${nice(a)} #${i+1}`,
-        bar ? `Salvo ${sv}/${salvoMax} · ${early ? `early (${salvoMax - sv} short)` : "full"}` : "",
-        opm ? "Overpowered Missiles" : "",
+        bar ? (frost ? `Freezing ${sv}${fof ? " · Fingers of Frost (no Freezing spent)" : early ? " · below 6" : ""}` : `Salvo ${sv}/${salvoMax} · ${early ? `early (${salvoMax - sv} short)` : "full"}`) : "",
+        opm && !frost ? "Overpowered Missiles" : "",
         `${mmss(c.s)}${inst ? " · instant" : ` → ${mmss(c.e)} · ${ch ? "channel" : "cast"} ${dur.toFixed(2)} s`}`,
         c.dmg ? `damage ${fmt(c.dmg)}` : "",
-        `salvo ${at.arcane_salvo ?? 0} · charges ${at.arcane_charge ?? 0}${at.clearcasting ? ` · clearcasting ${at.clearcasting}` : ""}`].filter(Boolean).join("|");
+        S.state(at)].filter(Boolean).join("|");
       return `<div class="cast${inst ? " instant" : ""}${ch ? " channel" : ""}${early ? " early" : ""}${opm ? " opm" : ""}" style="left:${c.s*PPS}px;width:${Math.max(3, dur*PPS)}px;background:${col}" data-tip="${tip}"></div>`
         + (bar && (early || PPS >= 30) ? `<div class="stk${early ? " early" : ""}" style="left:${c.s*PPS}px">${sv}</div>` : "");
     }).join("");
     add(`${nice(a)} <span style="color:var(--dim);margin-left:6px">${cs.length}</span>`, html, "", col);
   }
   // cooldown windows shaded across every row
-  const wins = [["arcane_surge", "rgba(255,184,77,.08)"], ["touch_of_the_magi", "rgba(181,124,255,.13)"]]
+  const wins = S.windows
     .flatMap(([b, c]) => segments(d.buffs[b] || [], len).map(([a, z]) => `<div class="win" style="left:${a*PPS}px;width:${(z-a)*PPS}px;background:${c}"></div>`)).join("");
   $("tll").innerHTML = labels.join("");
   $("tli").style.width = W + "px";
@@ -322,7 +345,7 @@ $("tli").addEventListener("mousemove", e => {
   const cur = $("cur"); cur.style.display = "block"; cur.style.left = x + "px";
   const tgt = e.target.closest("[data-tip]");
   const lines = tgt ? tgt.dataset.tip.split("|")
-    : [mmss(Math.max(0, t)), `salvo ${stackAt(TL.buffs.arcane_salvo || [], t)} · charges ${stackAt(TL.buffs.arcane_charge || [], t)}`];
+    : [mmss(Math.max(0, t)), SPECS[specOf(TL)].state(Object.fromEntries(Object.keys(TL.buffs).map(k => [k, stackAt(TL.buffs[k], t)])))];
   const tip = $("tip");
   tip.innerHTML = `<b>${lines[0]}</b>` + lines.slice(1).map(l => `<div class="k">${l}</div>`).join("");
   tip.style.display = "block";
@@ -333,8 +356,11 @@ $("tli").addEventListener("mouseleave", () => { $("tip").style.display = "none";
 
 if (VIEW !== "training") fetch(`${TIMELINE}?${Date.now()}`).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
   TL = d;
-  $("tlsub").textContent = `Best of ${d.seeds} fights: ${fmt(d.dps)} DPS (median ${fmt(d.dps_median)})`;
-  $("tlsub").title = `${d.source || d.policy}${d.simc ? ` (${d.simc})` : ""} · worst ${fmt(d.dps_min)} · ${d.targets} target${d.targets > 1 ? "s" : ""}, ${d.length} s · seed ${d.seed} · made ${d.generated}. Hover a cast for details.`;
+  const PICK = { median: "Median", low: "Low end (10th percentile)", high: "High end (90th percentile)" };
+  $("tlsub").textContent = d.pick
+    ? `${PICK[d.pick] || d.pick} of ${d.seeds} fights: ${fmt(d.dps)} DPS · 10th–90th percentile ${fmt(d.dps_p10)} – ${fmt(d.dps_p90)}`
+    : `Best of ${d.seeds} fights: ${fmt(d.dps)} DPS (median ${fmt(d.dps_median)})`;
+  $("tlsub").title = `${d.source || d.policy}${d.simc ? ` (${d.simc})` : ""} · worst ${fmt(d.dps_min)}${d.dps_max ? ` · best ${fmt(d.dps_max)}` : ""} · ${d.targets} target${d.targets > 1 ? "s" : ""}, ${d.length} s · seed ${d.seed} · made ${d.generated}. Hover a cast for details.`;
   fitZoom(); PPS = Math.max(PPS, 12); drawTimeline();
 }).catch(() => {
   $("tlsub").innerHTML = Q.get("embed") ? `No timeline for this scenario yet.`

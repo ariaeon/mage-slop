@@ -27,7 +27,9 @@ mana.pct 0 1
 cooldown.evocation.remains 0 1
 gcd.remains 0 1
 fight_remains 0 1
-actions 12
+# Talent-gated buttons (arcane_pulse, presence_of_mind) are listed so builds that take them can use them;
+# without the talent the button is never available.
+actions 14
 arcane_blast
 arcane_missiles
 arcane_barrage
@@ -38,5 +40,7 @@ arcane_surge
 evocation
 use_item,name=sliver_of_resonating_echoes
 potion
+arcane_pulse
+presence_of_mind,use_off_gcd=1
 nothing,ctx=6
 nothing,ctx=6,avail=1

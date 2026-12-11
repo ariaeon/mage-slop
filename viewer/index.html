@@ -37,6 +37,7 @@
   .subtabs button:hover { color:var(--ink); } .subtabs button.on { color:var(--ink); border-color:var(--arcane); background:#2a2150; }
   .subtabs select { font-size:12.5px; padding:3px 6px; }
   .subtabs .sp { flex:1; }
+  .subtabs .sep { width:1px; height:18px; background:var(--line); margin:0 6px; }
   .rl { font-size:13px; }
   .rl h4 { margin:16px 0 6px; font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.8px; } .rl h4:first-child { margin-top:0; }
   .rl h4 code { text-transform:none; letter-spacing:0; }
@@ -149,13 +150,84 @@
   .gear td.il { text-align:right; color:var(--dim); font-variant-numeric:tabular-nums; }
   .gear tr.trk td { color:var(--apl); } .gear tr.trk td:first-child { color:var(--apl); }
   .fs { font-size:12.5px; } .fs div { margin:4px 0; } .fs b { font-weight:600; }
+  .pages { display:flex; gap:4px; margin:10px 0 0; }
+  .pages button { background:#1d1938; color:var(--dim); border:1px solid var(--line); border-radius:8px; padding:7px 14px; cursor:pointer; font:inherit; font-size:14px; }
+  .pages button:hover { color:var(--ink); } .pages button.on { color:var(--ink); border-color:var(--arcane); background:#2a2150; }
+  .pages button b { color:var(--arcane); margin-right:6px; }
+  .tbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; margin-bottom:10px; }
+  .tbar .pts { font-variant-numeric:tabular-nums; color:var(--dim); } .tbar .pts b { color:var(--ink); font-weight:600; } .tbar .pts .over { color:#ff7a7a; } .tbar .pts .under { color:var(--apl); }
+  .tbar input[type=text], .tbar input[type=number] { background:#110e22; color:var(--ink); border:1px solid #3a3466; border-radius:6px; padding:5px 8px; font:inherit; font-size:13px; }
+  .tbar label { display:flex; gap:5px; align-items:center; color:var(--dim); cursor:pointer; } .tbar label.on { color:var(--ink); }
+  .btn { background:#2a2150; color:var(--ink); border:1px solid var(--arcane); border-radius:6px; padding:6px 14px; cursor:pointer; font:inherit; font-size:13px; font-weight:600; }
+  .btn:hover { background:#3a2c70; } .btn:disabled { opacity:.4; cursor:default; } .btn.quiet { background:none; border-color:var(--line); color:var(--dim); font-weight:400; }
+  .btn.quiet:hover { color:var(--ink); border-color:var(--arcane); }
+  .tree svg g.ed-n { cursor:pointer; } .tree svg g.ed-n:hover .nd { stroke:var(--glow); }
+  .tree svg .chg .nd { stroke:var(--good) !important; stroke-width:2.5; }
+  .tree svg .chgoff .nd { stroke:#ff7a7a !important; stroke-dasharray:3 2; stroke-width:2; }
+  .jobs { font-size:13px; display:flex; flex-direction:column; gap:6px; }
+  .ico { background:none; border:1px solid transparent; border-radius:6px; padding:3px; cursor:pointer; color:#ff7a7a; display:inline-flex; vertical-align:middle; }
+  .ico:hover { background:rgba(255,122,122,.12); border-color:#6b2f2f; } .ico svg { width:15px; height:15px; }
+  .ico.n { color:var(--dim); } .ico.n:hover { color:var(--ink); background:rgba(181,124,255,.12); border-color:#3a3466; }
+  .ico.st { color:var(--dim); } .ico.st:hover, .ico.st.on { color:var(--apl); background:rgba(255,184,77,.10); border-color:#5a4520; } .ico.st.on svg { fill:var(--apl); }
+  .job .ok { color:var(--good); font-weight:700; }
+  .job { display:grid; grid-template-columns:minmax(120px,1.2fr) 90px minmax(140px,2fr) 170px 26px; gap:10px; align-items:center; padding:6px 8px; background:#110e22; border-radius:6px; }
+  .job .bar { height:6px; background:#231f40; border-radius:3px; overflow:hidden; } .job .bar i { display:block; height:100%; background:var(--arcane); }
+  .job.failed { color:#ff9d9d; } .job.done { opacity:.6; } .job .st { color:var(--dim); font-size:12px; }
+  .tr td.nm { cursor:text; } .tr td.nm:hover b { border-bottom:1px dashed var(--dim); }
+  .tr tr.marked td { background:rgba(181,124,255,.09); } .tr .star { color:var(--apl); }
+  .tr td.chg { text-align:left; white-space:normal; font-size:12px; color:var(--dim); max-width:420px; }
+  .tr td.chg .p { color:var(--good); } .tr td.chg .m { color:#ff7a7a; } .tr td.chg .c { color:var(--apl); }
+  .tr td.act { text-align:right; } .tr td.act .btn { padding:3px 9px; font-size:12px; margin-left:4px; }
+  .tr td .err { color:#6e68a0; font-size:11px; margin-left:3px; }
+  .gr2 { width:100%; border-collapse:collapse; font-size:13px; }
+  .gr2 td { padding:3px 6px 3px 0; border-bottom:1px solid #201c3a; vertical-align:middle; }
+  .gr2 td.sl { color:var(--dim); width:74px; font-size:12px; }
+  .gr2 td.ic { width:26px; } .gr2 td.ic img { width:22px; height:22px; border-radius:4px; display:block; border:1px solid #3a3466; }
+  .gr2 td.nm a { color:#c99bff; text-decoration:none; } .gr2 td.nm a:hover { color:var(--glow); }
+  .gr2 .tier { font-size:10px; font-weight:700; color:#1a1206; background:var(--apl); border-radius:3px; padding:0 4px; margin-left:6px; vertical-align:1px; }
+  .gr2 .gem { display:inline-block; width:10px; height:10px; border-radius:50%; margin-left:4px; vertical-align:0; box-shadow:0 0 0 1px #0008 inset; cursor:help; }
+  .gr2 .en { font-size:11px; color:var(--good); margin-left:6px; cursor:help; border-bottom:1px dotted #2f6b4c; }
+  .gr2 td.il { text-align:right; color:var(--dim); font-variant-numeric:tabular-nums; width:34px; }
+  .gr2 tr.trk td.sl { color:var(--apl); }
+  .ttip .st { display:grid; grid-template-columns:auto auto; gap:0 12px; margin-top:4px; } .ttip .st span:nth-child(even) { text-align:right; font-variant-numeric:tabular-nums; }
+  .ttip .sec { color:var(--good); } .ttip .gm { margin-top:4px; } .ttip .hd { color:var(--apl); }
   @media (max-width:900px) { .prof { grid-template-columns:1fr; } .tal { grid-template-columns:1fr; } .tal .hero { margin:0; } }
   @media (max-width:700px) { body { padding:16px 12px 40px; } .files { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <div class="top"><h1 id="title">Mage Slop</h1><select id="specsel" title="spec and hero tree"></select></div>
+<div class="pages" id="pages"><button data-pg="tal"><b>1</b>Talents &amp; gear</button><button data-pg="apl"><b>2</b>APL</button></div>
 <div class="sub" id="sub">reading specs/…</div>
+
+<div id="pg-tal" hidden>
+<h2 style="margin-top:8px">Talent editor <span class="note">click a talent to add a point or switch the choice · right-click takes a point off · lines between talents are approximate and paths aren't checked</span></h2>
+<div class="card">
+  <div class="tbar">
+    <span>start from</span><select id="tbase"></select>
+    <span class="pts" id="tpts"></span><span style="flex:1"></span>
+    <button class="btn quiet" id="tcopy">copy string</button><button class="btn quiet" id="tpaste">paste string</button>
+  </div>
+  <div id="tedit" class="tal trees"><div class="empty">loading…</div></div>
+  <div class="tbar" style="margin:14px 0 0">
+    <input type="text" id="tname" placeholder="nickname (optional)" size="22">
+    <span id="tscen"></span>
+    <label>rounds <input type="number" id="trounds" value="100" min="5" max="1000" step="25" style="width:72px"></label>
+    <button class="btn" id="ttrain">Train</button><span class="st" id="tmsg" style="color:var(--dim)"></span>
+  </div>
+</div>
+
+<h2>Queue <span class="note" id="qnote"></span></h2>
+<div class="card"><div class="jobs" id="jobs"><div class="empty">loading…</div></div></div>
+
+<h2>Results <span class="note">policy DPS after the chosen rounds, so compare builds trained with the same rounds · ★ = talents the APL page uses for that scenario</span></h2>
+<div class="card"><div class="subtabs" id="rtabs"></div><div class="rtwrap" id="tres"><div class="empty">loading…</div></div></div>
+
+<h2>Gear <span class="note">from profile.simc · gear work comes later</span></h2>
+<div class="card" id="gear1"><div class="empty">loading…</div></div>
+</div>
+
+<div id="pg-apl">
 
 <h2 style="margin-top:8px">Current results <span class="note" id="resnote">reading runs/…</span></h2>
 <div class="card" id="restable"><div class="empty">loading…</div></div>
@@ -190,6 +262,7 @@
 
 <h2>APL versions and spec files</h2>
 <div class="files"><div class="flist" id="flist"></div><div class="src" id="src"><div class="bar"><span>pick a file</span></div></div></div>
+</div>
 
 <script>
 // Spec viewer: everything comes from the server's folder listings of specs/<class_spec>/<hero>/
@@ -273,6 +346,7 @@ function showSource(url, name) {
 // ---------- page ----------
 const MAIN_APL = "slop_apl";   // the APL the main session works on; default in the timeline and rules views when it exists
 let APLNAMES = [], SPEC, DIR, SC = {}, IDS = [], RESULTS = "";
+let PROFHASH = null;
 
 async function specs() {
   const out = [];
@@ -307,6 +381,7 @@ async function loadSpec() {
   IDS = Object.keys(SC).sort((a, b) => { const x = scenKey(a), y = scenKey(b); return x[0] - y[0] || x[1] - y[1] || a.localeCompare(b); });
   for (const id of IDS) SC[id].reports = reports.filter(n => n.startsWith(id + ".") || n === id + "/");
   RESULTS = await text(DIR + "results.md") || "";
+  PROFHASH = ((await text(DIR + "profile.simc") || "").match(/^talents=(\S+)/m) || [])[1] || null;
   $("sub").textContent = "";
 
   // files
@@ -321,10 +396,13 @@ async function loadSpec() {
   $("tabs").innerHTML = IDS.map(id => `<button class="tab" data-id="${id}">${esc(SC[id].json?.name || nice(id))}</button>`).join("");
   $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => showScenario(b.dataset.id, true));
   showScenario(IDS.includes(Q.get("sc")) ? Q.get("sc") : IDS[0], false);
+  showPage(Q.get("page") === "apl" ? "apl" : "tal");
   await loadResults(apls.filter(n => n.endsWith(".simc")));
   // again, now that the results know which APL version is best and the newest baseline DPS
   await showScenario(document.querySelector(".tab.on")?.dataset.id || IDS[0], false);
   await loadProfile();
+  const gj = await fetch(DIR + "gear.json").then(r => r.ok ? r.json() : null, () => null);
+  if (gj) { drawGear(gj, $("gear")); drawGear(gj, $("gear1")); } else $("gear1").innerHTML = $("gear").innerHTML;
   await loadRules(apls.filter(n => n.endsWith(".simc")));
 }
 
@@ -443,17 +521,19 @@ async function loadProfile() {
   }).join("")}${extra}</table><div class="sub" style="margin:8px 0 0">${esc(pl.race || "")} · level ${pl.level ?? ""} · ${esc(pl.specialization || "")}</div>`;
 }
 
-function drawTalentTrees(tt) {
+function drawTalentTrees(tt, el = $("talents"), opt = {}) {   // opt: {edit, ref: {id: node}, limits: {kind: points}}
   const S = 44, R = 15;   // grid step and node radius, px
   const abbr = n => n.replace(/[^A-Za-z' ]/g, "").split(/\s+/).filter(w => w && !/^(of|the|and)$/i.test(w)).map(w => w[0]).join("").slice(0, 3);
   const shape = (n, x, y) => n.type === 2 || n.type === 3   // choice: octagon
     ? `<polygon class="nd" points="${[0,1,2,3,4,5,6,7].map(k => { const a = Math.PI / 8 + k * Math.PI / 4; return `${x + R * 1.08 * Math.cos(a)},${y + R * 1.08 * Math.sin(a)}`; }).join(" ")}"/>`
     : n.type === 1 ? `<rect class="nd" x="${x - R}" y="${y - R}" width="${2 * R}" height="${2 * R}" rx="5"/>`
     : `<circle class="nd" cx="${x}" cy="${y}" r="${R}"/>`;
-  $("talents").className = "tal trees";
-  $("talnote").innerHTML = ""; $("talents").title = "";
-  $("talnote").parentElement.title = `from talent_tree.json (${tt.data}); lines between nodes are approximate, SimC has no edge data`;
-  $("talents").innerHTML = tt.trees.map(t => {
+  el.className = "tal trees";
+  if (el === $("talents")) {
+    $("talnote").innerHTML = ""; $("talents").title = "";
+    $("talnote").parentElement.title = `from talent_tree.json (${tt.data}); lines between nodes are approximate, SimC has no edge data`;
+  }
+  el.innerHTML = tt.trees.map(t => {
     const cols = Math.max(...t.nodes.map(n => n.col)), rows = Math.max(...t.nodes.map(n => n.row));
     const minc = Math.min(...t.nodes.map(n => n.col));
     const X = n => (n.col - minc) * S + S / 2 + 4, Y = n => (n.row - 1) * S + S / 2 + 4;
@@ -465,22 +545,26 @@ function drawTalentTrees(tt) {
         n.granted ? "granted" : `${n.rank}/${n.max}`,
         ...(n.entries.length > 1 ? n.entries.map((o, k) => taken && k === (n.choice ?? 0) ? `▸ ${o.name}` : `x:${o.name}`) : []),
         `ptr2.wowhead.com/spell=${e.spell}`].join("|");
-      return `<a href="https://ptr2.wowhead.com/spell=${e.spell}" target="_blank" class="${taken ? "on" : ""}${n.granted ? " gr" : ""}" data-tip="${esc(tip)}">`
-        + shape(n, x, y) + `<text class="ab" x="${x}" y="${y + 3.5}">${esc(abbr(e.name))}</text>`
-        + (n.granted || n.max === 1 ? "" : `<text class="rk${taken && n.rank < n.max ? " part" : ""}" x="${x}" y="${y + R + 10}">${n.rank}/${n.max}</text>`) + `</a>`;
+      const r = opt.ref?.[n.id], moved = r && !n.granted && (r.rank !== n.rank || (n.rank && r.rank && (r.choice ?? 0) !== (n.choice ?? 0)));
+      const cls = `${taken ? "on" : ""}${n.granted ? " gr" : ""}${moved ? (taken ? " chg" : " chgoff") : ""}`;
+      const inner = shape(n, x, y) + `<text class="ab" x="${x}" y="${y + 3.5}">${esc(abbr(e.name))}</text>`
+        + (n.granted || n.max === 1 ? "" : `<text class="rk${taken && n.rank < n.max ? " part" : ""}" x="${x}" y="${y + R + 10}">${n.rank}/${n.max}</text>`);
+      return opt.edit && !n.granted ? `<g class="ed-n ${cls}" data-id="${n.id}" data-tip="${esc(tip)}">${inner}</g>`
+        : `<a href="https://ptr2.wowhead.com/spell=${e.spell}" target="_blank" class="${cls}" data-tip="${esc(tip)}">${inner}</a>`;
     }).join("");
     const w = (cols - minc + 1) * S + 8, h = rows * S + 14;
-    return `<details class="tree ${t.kind}" open><summary>${esc(t.name)}<small>${t.points}</small></summary><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}</svg></details>`;
+    const lim = opt.limits?.[t.kind], pts = lim ? `${t.points} / ${lim}` : t.points;
+    return `<details class="tree ${t.kind}" open><summary>${esc(t.name)}<small style="${lim && t.points > lim ? "color:#ff7a7a" : lim && t.points < lim ? "color:var(--apl)" : ""}">${pts}</small></summary><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}</svg></details>`;
   }).join("");
   let tip = document.querySelector(".ttip"); if (!tip) { tip = document.createElement("div"); tip.className = "ttip"; document.body.appendChild(tip); }
-  $("talents").onmousemove = ev => {
+  el.onmousemove = ev => {
     const a = ev.target.closest("[data-tip]"); if (!a) { tip.style.display = "none"; return; }
     const [name, rank, ...rest] = a.dataset.tip.split("|");
     tip.innerHTML = `<b>${esc(name)}</b> <span class="k">${esc(rank)}</span>` + rest.map(l => l.startsWith("x:") ? `<div class="x">${esc(l.slice(2))}</div>` : `<div class="k">${esc(l)}</div>`).join("");
     tip.style.display = "block";
     tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (ev.clientY + 16) + "px";
   };
-  $("talents").onmouseleave = () => { tip.style.display = "none"; };
+  el.onmouseleave = () => { tip.style.display = "none"; };
 }
 
 function simcOpt(json, key) {
@@ -491,7 +575,7 @@ function simcOpt(json, key) {
 async function showScenario(id, push) {
   const sc = SC[id];
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.id === id));
-  if (push) history.replaceState(null, "", `?spec=${encodeURIComponent(SPEC)}&sc=${encodeURIComponent(id)}`);
+  if (push) history.replaceState(null, "", `?spec=${encodeURIComponent(SPEC)}&sc=${encodeURIComponent(id)}&page=${PAGE}`);
   const chips = [];
   let targets = +simcOpt(sc.json, "desired_targets") || null, fight = +simcOpt(sc.json, "max_time") || null;
   const runDir = DIR + "runs/" + id;
@@ -511,6 +595,9 @@ async function showScenario(id, push) {
   // baseline DPS: the newest sim of this spec's baseline.simc for this scenario (runs/), else the fallbacks
   const base = RUNS.filter(r => r.scen === id && r.role === "baseline").pop()?.meta.dps ?? sc.json?.baseline_dps ?? BASELINES[SPEC]?.[id] ?? null;
 
+  const mk = sc.json?.talents;
+  if (mk) chips.push(mk.string === PROFHASH ? `<span class="chip" title="${esc(mk.string)}">talents: ${esc(mk.name)}</span>`
+    : `<span class="chip warn" title="${esc(mk.string)}">talents: ${esc(mk.name)} (marked on page 1) · the results below still use profile.simc's talents</span>`);
   $("chips").innerHTML = chips.join("");
 
   // training dashboard
@@ -539,7 +626,7 @@ async function showScenario(id, push) {
   const bestApl = aplVariants.includes(MAIN_APL) ? MAIN_APL : RUNS.filter(r => r.scen === id && r.role !== "policy" && r.role !== "baseline" && aplVariants.includes(r.role)).sort((a, b) => b.meta.dps - a.meta.dps)[0]?.role
     || aplVariants[aplVariants.length - 1] || null;
   TL = { id, targets, fight, policy: tlFiles.includes("policy") ? `${DIR}timeline/${id}/policy.json` : hasLegacy ? legacy : null,
-         apls: aplVariants, apl: bestApl, best: bestApl, tab: TL?.tab || "policy" };
+         apls: aplVariants, apl: bestApl, best: bestApl, tab: TL?.tab || "policy", pick: TL?.pick || "median", files: tlFiles };
   drawTimelineTabs();
   drawBreakdown(id, bestApl || MAIN_APL);
 
@@ -576,15 +663,21 @@ function drawTimelineTabs() {
   if (t.tab === "apl" && !t.apls.length) t.tab = "policy";
   $("tltabs").innerHTML = `<button data-tab="policy"${t.policy ? "" : " disabled"}>Policy</button>`
     + `<button data-tab="apl"${t.apls.length ? "" : ` disabled title="no apl/${MAIN_APL}.simc timeline for this spec yet"`}>Our APL</button>`
+    + `<span class="sep"></span>`
+    + ["median", "low", "high"].map(k => `<button data-pick="${k}"${k === "median" || t.files.includes(`${t.tab === "policy" ? "policy" : t.apl}.${k}`) ? "" : ` disabled title="remake this timeline to get the ${k} fight"`}>${{ median: "Median fight", low: "Low end", high: "High end" }[k]}</button>`).join("")
     ;
-  $("tltabs").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.tab === t.tab); b.onclick = () => { t.tab = b.dataset.tab; drawTimelineTabs(); }; });
-  const url = t.tab === "policy" ? t.policy : `${DIR}timeline/${t.id}/${t.apl}.json`;
+  t.pick = t.pick || "median";
+  $("tltabs").querySelectorAll("button[data-tab]").forEach(b => { b.classList.toggle("on", b.dataset.tab === t.tab); b.onclick = () => { t.tab = b.dataset.tab; drawTimelineTabs(); }; });
+  $("tltabs").querySelectorAll("button[data-pick]").forEach(b => { b.classList.toggle("on", b.dataset.pick === t.pick); b.onclick = () => { t.pick = b.dataset.pick; drawTimelineTabs(); }; });
+  const name = t.tab === "policy" ? "policy" : t.apl;
+  const picked = t.pick !== "median" && t.files.includes(`${name}.${t.pick}`);
+  const url = picked ? `${DIR}timeline/${t.id}/${name}.${t.pick}.json` : t.tab === "policy" ? t.policy : `${DIR}timeline/${t.id}/${t.apl}.json`;
   const p = new URLSearchParams({ embed: 1, view: "timeline", timeline: url, run: "-" });
   if (t.targets) p.set("targets", t.targets); if (t.fight) p.set("fight", t.fight);
   const src = BASE + "ppo/dashboard.html?" + p;
   $("tlframe").hidden = false; $("notl").hidden = true;
   if ($("tlframe").getAttribute("src") !== src) { $("tlframe").style.height = "300px"; $("tlframe").src = src; }
-  $("tlnote").textContent = ""; $("tlframe").title = rel(url) + " · best of N single fights";
+  $("tlnote").textContent = ""; $("tlframe").title = rel(url) + " · one single fight (median, or the 10th/90th percentile)";
 }
 
 // grow the embedded dashboards to their content
@@ -718,6 +811,234 @@ document.querySelectorAll("body > h2").forEach(h => {
   h.addEventListener("click", e => { if (!e.target.closest("a")) set(!h.classList.contains("closed")); });
   set(localStorage.getItem(key) === "1");
 });
+
+// ---------- page 1: talent training (tools/talent_jobs.py through viewer/serve.py's /__talents/ routes) ----------
+let PAGE = "tal";
+const TAL = { started: false, prof: null, base: null, edit: null, hash: null, limits: {}, builds: [], jobs: [], trees: {}, rsc: null, timer: null };
+function showPage(pg) {
+  PAGE = pg;
+  $("pg-tal").hidden = pg !== "tal"; $("pg-apl").hidden = pg !== "apl";
+  document.querySelectorAll("#pages button").forEach(b => b.classList.toggle("on", b.dataset.pg === pg));
+  const u = new URLSearchParams(location.search); u.set("page", pg); history.replaceState(null, "", "?" + u);
+  if (pg === "apl") window.dispatchEvent(new Event("resize"));
+  if (pg === "tal" && !TAL.started) { TAL.started = true; loadTalPage(); }
+}
+document.querySelectorAll("#pages button").forEach(b => b.onclick = () => showPage(b.dataset.pg));
+const tget = path => fetch(`${BASE}__talents/${path}`).then(r => r.json());
+const tpost = (act, body) => fetch(`${BASE}__talents/${act}`, { method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ spec: SPEC, ...body }) }).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j; });
+async function treeOf(hash) {
+  return TAL.trees[hash] ??= await tget(`tree?spec=${encodeURIComponent(SPEC)}&talents=${encodeURIComponent(hash)}`).then(j => { if (j.error) throw new Error(j.error); return j; });
+}
+const allNodes = tt => tt.trees.flatMap(t => t.nodes.map(n => ({ ...n, kind: t.kind })));
+const nodeMap = tt => Object.fromEntries(allNodes(tt).map(n => [n.id, n]));
+const scenName = id => SC[id]?.json?.name || nice(id);
+
+async function loadTalPage() {
+  if (MANIFEST) { $("pg-tal").innerHTML = `<div class="card empty" style="margin-top:16px">Talent training needs the local viewer server (viewer/serve.py).</div>`; return; }
+  if (!PROFHASH) { $("tedit").innerHTML = `<div class="empty">no talents= line in profile.simc</div>`; return; }
+  try { TAL.prof = await treeOf(PROFHASH); } catch (e) { $("tedit").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  for (const t of TAL.prof.trees) TAL.limits[t.kind] = t.points;   // profile.simc spends every point; its totals are the limits
+  const scs = IDS.filter(id => SC[id].json);
+  $("tscen").innerHTML = scs.map((id, k) => `<label class="${k === 0 ? "on" : ""}"><input type="checkbox" value="${id}"${k === 0 ? " checked" : ""}>${esc(scenName(id))}</label>`).join(" ");
+  $("tscen").querySelectorAll("input").forEach(i => i.onchange = () => { i.parentElement.classList.toggle("on", i.checked); drawPts(); });
+  TAL.rsc = IDS.includes(Q.get("sc")) && SC[Q.get("sc")].json ? Q.get("sc") : scs[0];
+  setEdit(TAL.prof);
+  $("tbase").onchange = async () => {
+    const v = $("tbase").value, b = TAL.builds.find(x => x.id === v);
+    setEdit(await treeOf(b ? b.talents : PROFHASH));
+  };
+  $("tcopy").onclick = async e => { await encodeEdit(); navigator.clipboard.writeText(TAL.hash); e.target.textContent = "copied"; setTimeout(() => e.target.textContent = "copy string", 1500); };
+  $("tpaste").onclick = async () => {
+    const s = (prompt("Talent string (from the game, Wowhead or a SimC profile):") || "").trim().replace(/^talents=/, "");
+    if (!s) return;
+    try { setEdit(await treeOf(s)); } catch (e) { alert("Could not read that string: " + e.message); }
+  };
+  $("ttrain").onclick = train;
+  $("tedit").onclick = ev => editNode(ev, +1);
+  $("tedit").oncontextmenu = ev => { if (ev.target.closest("[data-id]")) { ev.preventDefault(); editNode(ev, -1); } };
+  await refreshTal();
+}
+
+function setEdit(tt) {
+  TAL.base = tt; TAL.edit = JSON.parse(JSON.stringify(tt)); TAL.hash = tt.talents;
+  drawEdit();
+}
+function drawEdit() {
+  for (const t of TAL.edit.trees) t.points = t.nodes.reduce((s, n) => s + (n.granted ? 0 : n.rank), 0);
+  drawTalentTrees(TAL.edit, $("tedit"), { edit: true, ref: nodeMap(TAL.base), limits: TAL.limits });
+  drawPts();
+}
+function drawPts() {
+  const over = TAL.edit.trees.filter(t => t.points > TAL.limits[t.kind]), under = TAL.edit.trees.filter(t => t.points < TAL.limits[t.kind]);
+  const changed = allNodes(TAL.edit).filter(n => { const r = nodeMap(TAL.base)[n.id]; return r && (r.rank !== n.rank || (n.rank && (r.choice ?? 0) !== (n.choice ?? 0))); }).length;
+  $("tpts").innerHTML = TAL.edit.trees.map(t => `${esc(t.name)} <b class="${t.points > TAL.limits[t.kind] ? "over" : t.points < TAL.limits[t.kind] ? "under" : ""}">${t.points}/${TAL.limits[t.kind]}</b>`).join(" · ")
+    + (changed ? ` · <b>${changed}</b> changed` : "");
+  const nsc = $("tscen").querySelectorAll("input:checked").length;
+  $("ttrain").disabled = !!over.length || !nsc;
+  $("tmsg").textContent = over.length ? `too many points in ${over.map(t => t.name).join(", ")}` : !nsc ? "pick a scenario"
+    : under.length ? `unspent points in ${under.map(t => t.name).join(", ")}` : "";
+}
+function editNode(ev, dir) {
+  const g = ev.target.closest("[data-id]"); if (!g) return;
+  const n = allNodes(TAL.edit).find(x => x.id === +g.dataset.id), node = TAL.edit.trees.flatMap(t => t.nodes).find(x => x.id === n.id);
+  const choice = node.entries.length > 1;
+  if (dir > 0) {
+    if (choice) { if (!node.rank) { node.rank = node.max; node.choice = 0; } else if ((node.choice ?? 0) < node.entries.length - 1) node.choice = (node.choice ?? 0) + 1; else { node.rank = 0; node.choice = null; } }
+    else node.rank = node.rank < node.max ? node.rank + 1 : 0;
+  } else { node.rank = choice ? 0 : Math.max(0, node.rank - 1); if (!node.rank) node.choice = null; }
+  TAL.hash = null;
+  drawEdit();
+}
+const editChanges = () => Object.fromEntries(allNodes(TAL.edit).filter(n => !n.granted).map(n => [n.id, { rank: n.rank, choice: n.choice ?? 0 }]));
+async function encodeEdit() {
+  if (!TAL.hash) TAL.hash = (await tpost("encode", { base: TAL.edit.talents, changes: editChanges() })).talents;
+  return TAL.hash;
+}
+async function train() {
+  const scenarios = [...$("tscen").querySelectorAll("input:checked")].map(i => i.value);
+  $("ttrain").disabled = true;
+  try {
+    const r = await tpost("train", { base: TAL.edit.talents, changes: editChanges(), name: $("tname").value, scenarios, rounds: +$("trounds").value || 100 });
+    $("tmsg").textContent = `queued "${r.build.name}" for ${scenarios.map(scenName).join(" + ")}`;
+    $("tname").value = "";
+  } catch (e) { $("tmsg").textContent = "failed: " + e.message; }
+  $("ttrain").disabled = false;
+  refreshTal();
+}
+
+async function refreshTal() {
+  clearTimeout(TAL.timer);
+  let s;
+  try { s = await tget(`state?spec=${encodeURIComponent(SPEC)}`); } catch { TAL.timer = setTimeout(refreshTal, 15000); return; }
+  TAL.builds = s.builds; TAL.jobs = s.jobs;
+  const cur = $("tbase").value;
+  $("tbase").innerHTML = `<option value="">profile.simc talents</option>` + TAL.builds.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  if (TAL.builds.some(b => b.id === cur)) $("tbase").value = cur;
+  drawJobs(); await drawTalResults();
+  const active = TAL.jobs.some(j => ["queued", "running", "cancel"].includes(j.state));
+  TAL.timer = setTimeout(refreshTal, active ? 4000 : 20000);
+}
+const ICON = {
+  x: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>`,
+  edit: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 4l3 3"/></svg>`,
+  star: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>`,
+  trash: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg>`,
+};
+function drawJobs() {
+  const J = TAL.jobs, bname = id => TAL.builds.find(b => b.id === id)?.name || id;
+  const fin = J.filter(j => ["done", "failed", "cancelled"].includes(j.state)).length;
+  $("qnote").innerHTML = fin ? `<button class="copyb" id="qclear">clear ${fin} finished</button>` : "";
+  if (fin) $("qclear").onclick = () => tpost("clear", {}).then(refreshTal);
+  if (!J.length) { $("jobs").innerHTML = `<div class="empty">nothing queued · pick talents above and press Train</div>`; return; }
+  $("jobs").innerHTML = J.map(j => {
+    let pct = 0, what = j.state;
+    if (j.state === "running") {
+      const r = j.round || 0;
+      pct = j.phase === "default APL" ? 2 : j.phase === "training" ? 5 + 88 * r / j.rounds : 96;
+      what = j.phase === "training" ? `round ${r}/${j.rounds}` : j.phase;
+      if (j.phase === "training" && r > 2 && j.started_ts) {
+        const left = (Date.now() / 1000 - j.started_ts) / r * (j.rounds - r) / 60;
+        what += ` · ${left < 1 ? "<1" : "~" + Math.round(left)} min left`;
+      }
+    } else if (j.state === "done") pct = 100;
+    const can = ["queued", "running"].includes(j.state);
+    return `<div class="job ${j.state}" title="${esc(j.error || "")}"><div><b>${esc(bname(j.build))}</b></div><div class="st">${esc(scenName(j.scenario))}</div>`
+      + `<div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="st">${j.state === "done" ? `<span class="ok">✓</span> done` : what}${j.state === "failed" ? " ⚠" : ""}</div>`
+      + `<div>${can ? `<button class="ico" data-cancel="${j.id}" title="cancel">${ICON.x}</button>` : ""}</div>`
+      + (j.state === "failed" ? `<div class="st" style="grid-column:1/-1;white-space:pre-wrap;font-family:ui-monospace,monospace">${esc((j.error || "").slice(-300))}</div>` : "") + `</div>`;
+  }).join("");
+  $("jobs").querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => tpost("cancel", { job: b.dataset.cancel }).then(refreshTal));
+}
+async function talDiff(b) {
+  if (b.talents === PROFHASH) return `<span>profile.simc talents</span>`;
+  let tt; try { tt = await treeOf(b.talents); } catch { return "?"; }
+  const P = nodeMap(TAL.prof), out = [];
+  for (const n of allNodes(tt)) {
+    const p = P[n.id]; if (!p || n.granted) continue;
+    const nm = x => x.entries[x.choice ?? 0]?.name || x.entries[0].name;
+    if (!p.rank && n.rank) out.push(`<span class="p">+${esc(nm(n))}${n.max > 1 ? ` ${n.rank}` : ""}</span>`);
+    else if (p.rank && !n.rank) out.push(`<span class="m">−${esc(nm(p))}</span>`);
+    else if (p.rank && n.entries.length > 1 && (p.choice ?? 0) !== (n.choice ?? 0)) out.push(`<span class="c">${esc(nm(p))} → ${esc(nm(n))}</span>`);
+    else if (p.rank !== n.rank) out.push(`<span class="c">${esc(nm(n))} ${p.rank}→${n.rank}</span>`);
+  }
+  return out.join(", ") || "same as profile.simc";
+}
+async function drawTalResults() {
+  const scs = IDS.filter(id => SC[id].json);
+  $("rtabs").innerHTML = scs.map(id => `<button data-id="${id}" class="${id === TAL.rsc ? "on" : ""}">${esc(scenName(id))}</button>`).join("");
+  $("rtabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAL.rsc = b.dataset.id; drawTalResults(); });
+  const sc = TAL.rsc, marked = SC[sc]?.json?.talents?.build;
+  const running = id => TAL.jobs.find(j => j.build === id && j.scenario === sc && ["queued", "running"].includes(j.state));
+  const rows = TAL.builds.filter(b => b.results?.[sc] || running(b.id) || b.id === marked);
+  if (!rows.length) { $("tres").innerHTML = `<div class="empty">no builds trained for ${esc(scenName(sc))} yet</div>`; return; }
+  rows.sort((a, b) => (b.results?.[sc]?.policy_dps || 0) - (a.results?.[sc]?.policy_dps || 0) || (b.results?.[sc]?.apl_dps || 0) - (a.results?.[sc]?.apl_dps || 0));
+  const best = Math.max(...rows.map(b => b.results?.[sc]?.policy_dps || 0));
+  const bestApl = Math.max(...rows.map(b => b.results?.[sc]?.apl_dps || 0));
+  const diffs = await Promise.all(rows.map(talDiff));
+  const pctc = (v, m) => !v || !m ? "" : v === m ? `<td class="big">best</td>` : `<td class="${v >= m ? "pos" : "neg"}">${((v / m - 1) * 100).toFixed(2)}%</td>`;
+  $("tres").innerHTML = `<table class="rt tr"><tr><th></th><th>Build</th><th style="color:#6e68a0">Default APL<small>SimC's APL, same talents</small></th><th>Policy DPS<small>after training</small></th><th>vs best</th><th style="text-align:left">Changes vs profile.simc</th><th></th></tr>`
+    + rows.map((b, k) => {
+      const r = b.results?.[sc] || {}, run = running(b.id), isM = b.id === marked;
+      const pol = r.policy_dps ? `<a href="${BASE}${r.policy_report}" target="_blank">${fmt(r.policy_dps)}</a><span class="err">±${fmt(r.policy_err * 2)} · ${r.rounds} rounds</span>`
+        : run ? `<span class="st" style="color:var(--dim)">${run.state === "running" ? (run.phase === "training" ? `${run.dps ? `~${fmt(run.dps)} · ` : ""}round ${run.round || 0}/${run.rounds}` : run.phase) : "queued"}</span>` : "–";
+      const apl = r.apl_dps ? `<a href="${BASE}${r.apl_report || ""}" target="_blank" style="color:#6e68a0;border-bottom-color:#3a3466">${fmt(r.apl_dps)}</a>`
+        + (bestApl && r.apl_dps !== bestApl ? `<span class="err">${((r.apl_dps / bestApl - 1) * 100).toFixed(1)}%</span>` : "") : "–";
+      return `<tr class="${isM ? "marked" : ""}" data-b="${b.id}"><td class="star">${isM ? "★" : ""}</td><td class="nm" title="click to rename"><b>${esc(b.name)}</b></td><td style="font-size:12.5px">${apl}</td><td>${pol}</td>${pctc(r.policy_dps, best) || "<td></td>"}`
+        + `<td class="chg">${diffs[k]}</td><td class="act"><button class="ico n" data-a="edit" title="load into the editor">${ICON.edit}</button><button class="ico st${isM ? " on" : ""}" data-a="mark" title="${isM ? "stop using these talents for the APL page" : "use these talents for the APL page"}">${ICON.star}</button><button class="ico" data-a="del" title="delete">${ICON.trash}</button></td></tr>`;
+    }).join("") + `</table><div class="sub" style="margin:8px 0 0">± is the 95% range of the DPS number. Only builds trained with the same number of rounds compare fairly. ★ marks the talents the APL page uses for ${esc(scenName(sc))}.</div>`;
+  $("tres").querySelectorAll("tr[data-b]").forEach(tr => {
+    const b = TAL.builds.find(x => x.id === tr.dataset.b);
+    tr.querySelector(".nm").onclick = () => { const n = prompt("Name for this build:", b.name); if (n && n.trim()) tpost("rename", { build: b.id, name: n }).then(refreshTal); };
+    tr.querySelectorAll("[data-a]").forEach(btn => btn.onclick = async () => {
+      const a = btn.dataset.a;
+      if (a === "edit") { $("tbase").value = b.id; setEdit(await treeOf(b.talents)); $("tedit").scrollIntoView({ behavior: "smooth", block: "start" }); }
+      if (a === "del" && confirm(`Delete "${b.name}" and its training results for every scenario? This can't be undone.`)) tpost("delete", { build: b.id }).then(refreshTal);
+      if (a === "mark") {
+        await tpost("mark", { scenario: sc, build: b.id === marked ? null : b.id });
+        try { SC[sc].json = JSON.parse(await text(`${DIR}scenarios/${sc}.json`)); } catch {}
+        drawTalResults();
+      }
+    });
+  });
+}
+
+// ---------- gear list from gear.json (viewer/make_gear.py): icons, tier badge, gem dots and enchant tags with hover details ----------
+const STATN = { intellect: "Intellect", crit_rating: "Critical Strike", haste_rating: "Haste", mastery_rating: "Mastery", versatility_rating: "Versatility", stamina: "Stamina", leech_rating: "Leech", avoidance_rating: "Avoidance", speed_rating: "Speed" };
+const SECONDARY = ["crit_rating", "haste_rating", "mastery_rating", "versatility_rating"];
+function drawGear(g, el) {
+  const tierSet = Object.entries(g.sets || {}).sort((a, b) => b[1] - a[1]).find(([, n]) => n >= 2)?.[0];
+  const ICO = ic => ic ? `https://wow.zamimg.com/images/wow/icons/medium/${/^\d+$/.test(ic) ? ic : ic.toLowerCase()}.jpg` : "";
+  const tips = [];
+  const tipOf = html => { tips.push(html); return tips.length - 1; };
+  const rows = g.items.map(it => {
+    const isTier = tierSet && String(it.set) === tierSet;
+    const stats = Object.entries(it.stats).filter(([k]) => STATN[k]).sort((a, b) => { const o = s => s === "intellect" ? 0 : SECONDARY.includes(s) ? 1 : 2; return o(a[0]) - o(b[0]) || b[1] - a[1]; });
+    const per = it.gems.length ? it.gem_stats.split(", ") : [], k = it.gems.length ? per.length / it.gems.length : 0;
+    const gemStat = i => Number.isInteger(k) && k ? per.slice(i * k, (i + 1) * k).join(", ") : it.gem_stats;
+    const tip = tipOf(`<b>${esc(it.name)}</b> <span class="k">ilvl ${it.ilvl}</span>${isTier ? ` <span class="hd">· tier set (${g.sets[tierSet]} worn)</span>` : ""}`
+      + `<div class="st">${stats.map(([s, v]) => `<span class="${SECONDARY.includes(s) ? "sec" : ""}">${STATN[s]}</span><span>${fmt(v)}</span>`).join("")}</div>`
+      + (it.gems.length ? `<div class="gm k">${it.gems.map((m, i) => `<span style="color:${m.color}">●</span> ${esc(m.name)} <span class="k">${esc(gemStat(i))}</span>`).join("<br>")}</div>` : "")
+      + (it.enchant ? `<div class="gm" style="color:var(--good)">✦ ${esc(it.enchant.name)} <span class="k">${esc(it.enchant.stats || "effect")}</span></div>` : ""));
+    const url = `https://www.wowhead.com/ptr-2/item=${it.id}?bonus=${it.bonus.replace(/\//g, ":")}${it.gems.length ? "&gems=" + it.gems.map(m => m.id).join(":") : ""}${it.enchant ? "&ench=" + it.enchant.id : ""}`;
+    return `<tr class="${it.slot.startsWith("trinket") ? "trk" : ""}"><td class="sl">${esc(it.slot.replace("_", " "))}</td>`
+      + `<td class="ic">${it.icon ? `<img src="${ICO(it.icon)}" alt="" loading="lazy">` : ""}</td>`
+      + `<td class="nm"><a href="${url}" target="_blank" data-gt="${tip}">${esc(it.name)}</a>${isTier ? `<span class="tier" title="tier set piece">TIER</span>` : ""}`
+      + it.gems.map((m, i) => `<span class="gem" style="background:${m.color}" data-gt="${tipOf(`<b style="color:${m.color}">${esc(m.name)}</b><div class="k">${esc(gemStat(i) || "")}</div>`)}"></span>`).join("")
+      + (it.enchant ? `<span class="en" data-gt="${tipOf(`<b style="color:var(--good)">${esc(it.enchant.name)}</b><div class="k">${esc(it.enchant.stats || "an effect, not a stat (see Wowhead)")}</div>`)}">✦ ${esc(it.enchant.name)}</span>` : "")
+      + `</td><td class="il">${it.ilvl ?? ""}</td></tr>`;
+  }).join("");
+  const p = g.player || {};
+  const extra = ["potion", "flask", "food", "augmentation", "temporary_enchant"].filter(k => p[k]).map(k => `<tr><td class="sl">${k.replace("_", " ")}</td><td></td><td colspan="2">${esc(nice(String(p[k]).replace(/^main_hand:/, "")))}</td></tr>`).join("");
+  el.innerHTML = `<table class="gr2">${rows}${extra}</table><div class="sub" style="margin:8px 0 0">${esc(p.race || "")} · level ${p.level ?? ""} · ${esc(p.specialization || "")} · hover an item, gem or enchant for details; click an item for Wowhead</div>`;
+  let tip = document.querySelector(".ttip"); if (!tip) { tip = document.createElement("div"); tip.className = "ttip"; document.body.appendChild(tip); }
+  el.onmousemove = ev => {
+    const a = ev.target.closest("[data-gt]"); if (!a) { tip.style.display = "none"; return; }
+    tip.innerHTML = tips[+a.dataset.gt]; tip.style.display = "block";
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (ev.clientY + 16) + "px";
+  };
+  el.onmouseleave = () => { tip.style.display = "none"; };
+}
 
 // Opened as a file (or on another server) there are no folder listings: say so instead of "loading…" forever.
 const failed = msg => { $("sub").innerHTML = msg; document.querySelectorAll(".empty").forEach(e => { if (/loading/.test(e.textContent)) e.textContent = "–"; }); };

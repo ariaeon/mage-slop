@@ -1,0 +1,400 @@
+{
+ "profile": "profile.simc",
+ "generated": "2026-12-11 14:13",
+ "sets": {
+  "2121": 4,
+  "2137": 1
+ },
+ "player": {
+  "race": "void_elf",
+  "level": 90,
+  "specialization": "Frost Mage",
+  "potion": "lights_potential_2",
+  "flask": "flask_of_the_blood_knights_2",
+  "food": "silvermoon_parade",
+  "augmentation": "void_touched_augment_rune",
+  "temporary_enchant": "main_hand:thalassian_phoenix_oil_2"
+ },
+ "items": [
+  {
+   "slot": "head",
+   "id": 281865,
+   "name": "Fury's Smoldering Hood",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 77,
+    "haste_rating": 166,
+    "intellect": 306,
+    "stamina": 7086
+   },
+   "set": 2121,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240983,
+     "name": "Indecipherable Eversong Diamond",
+     "color": "#e8f4ff",
+     "icon": "inv_12_profession_jewelcrafting_epic_gem_cut_green"
+    }
+   ],
+   "gem_stats": "+32 StrAgiInt",
+   "enchant": {
+    "id": 7961,
+    "name": "Empowered Hex of Leeching",
+    "stats": "+55 Leech"
+   },
+   "icon": "8283598"
+  },
+  {
+   "slot": "neck",
+   "id": 282502,
+   "name": "Functional Overload Loop",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 83,
+    "mastery_rating": 441,
+    "stamina": 3986
+   },
+   "set": null,
+   "bonus": "12904/13668/13987",
+   "gems": [
+    {
+     "id": 240898,
+     "name": "Flawless Deadly Amethyst",
+     "color": "#b57cff",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_fire_purple"
+    },
+    {
+     "id": 240898,
+     "name": "Flawless Deadly Amethyst",
+     "color": "#b57cff",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_fire_purple"
+    }
+   ],
+   "gem_stats": "+16 Mastery, +7 Crit, +16 Mastery, +7 Crit",
+   "enchant": null,
+   "icon": "inv_10_dungeonjewelry_titan_necklace_1_color1"
+  },
+  {
+   "slot": "shoulders",
+   "id": 281863,
+   "name": "Fury's Vengeful Breath",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 124,
+    "intellect": 230,
+    "mastery_rating": 58,
+    "stamina": 5315
+   },
+   "set": 2121,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 8031,
+    "name": "Silvermoons Mending",
+    "stats": "+166 Leech"
+   },
+   "icon": "8283591"
+  },
+  {
+   "slot": "back",
+   "id": 281860,
+   "name": "Fury's Triumphant Flight",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 47,
+    "mastery_rating": 89,
+    "stamina": 3986,
+    "stragiint": 172
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "8283595"
+  },
+  {
+   "slot": "chest",
+   "id": 281868,
+   "name": "Fury's Scalewoven Robes",
+   "ilvl": 386,
+   "stats": {
+    "haste_rating": 158,
+    "intellect": 306,
+    "mastery_rating": 85,
+    "stamina": 7086
+   },
+   "set": 2121,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 7987,
+    "name": "Mark of The Worldsoul",
+    "stats": "+50 StrAgiInt"
+   },
+   "icon": "8283600"
+  },
+  {
+   "slot": "wrists",
+   "id": 282434,
+   "name": "Radiant Batfur Wristwraps",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 44,
+    "haste_rating": 93,
+    "intellect": 172,
+    "stamina": 3986
+   },
+   "set": null,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240898,
+     "name": "Flawless Deadly Amethyst",
+     "color": "#b57cff",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_fire_purple"
+    }
+   ],
+   "gem_stats": "+16 Mastery, +7 Crit",
+   "enchant": null,
+   "icon": "8023239"
+  },
+  {
+   "slot": "hands",
+   "id": 281866,
+   "name": "Fury's Virtuosic Spellbinders",
+   "ilvl": 386,
+   "stats": {
+    "haste_rating": 60,
+    "intellect": 230,
+    "mastery_rating": 122,
+    "stamina": 5315
+   },
+   "set": 2121,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "8283597"
+  },
+  {
+   "slot": "waist",
+   "id": 281862,
+   "name": "Fury's Impeccable Sash",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 62,
+    "intellect": 230,
+    "mastery_rating": 120,
+    "stamina": 5315
+   },
+   "set": null,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240898,
+     "name": "Flawless Deadly Amethyst",
+     "color": "#b57cff",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_fire_purple"
+    }
+   ],
+   "gem_stats": "+16 Mastery, +7 Crit",
+   "enchant": null,
+   "icon": "8283592"
+  },
+  {
+   "slot": "legs",
+   "id": 282436,
+   "name": "Crystalwoven Pantaloons",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 82,
+    "haste_rating": 161,
+    "intellect": 306,
+    "stamina": 7086
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 7937,
+    "name": "Arcanoweave Spellthread",
+    "stats": "+41 Int, +4% Mana"
+   },
+   "icon": "8283599"
+  },
+  {
+   "slot": "feet",
+   "id": 282440,
+   "name": "Footwraps of the Ceaseless Eclipse",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 53,
+    "intellect": 230,
+    "mastery_rating": 130,
+    "stamina": 5315
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 7993,
+    "name": "Shaladrassils Roots",
+    "stats": "+28 Leech, +232 Sta"
+   },
+   "icon": "8063293"
+  },
+  {
+   "slot": "finger1",
+   "id": 282499,
+   "name": "Loop of Ensnaring Shadows",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 396,
+    "mastery_rating": 128,
+    "stamina": 3986
+   },
+   "set": null,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240908,
+     "name": "Flawless Masterful Garnet",
+     "color": "#ff6b6b",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_void_red"
+    }
+   ],
+   "gem_stats": "+16 Crit, +7 Mastery",
+   "enchant": {
+    "id": 7967,
+    "name": "Eyes of The Eagle",
+    "stats": ""
+   },
+   "icon": "inv_12_jewelry_voidelf_ring_black"
+  },
+  {
+   "slot": "finger2",
+   "id": 285241,
+   "name": "Perfected Ingenuity Band",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 97,
+    "mastery_rating": 426,
+    "stamina": 3986
+   },
+   "set": null,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240898,
+     "name": "Flawless Deadly Amethyst",
+     "color": "#b57cff",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_fire_purple"
+    }
+   ],
+   "gem_stats": "+16 Mastery, +7 Crit",
+   "enchant": {
+    "id": 7969,
+    "name": "Zuljins Mastery",
+    "stats": "+29 Mastery"
+   },
+   "icon": "inv_10_dungeonjewelry_explorer_ring_1_color4"
+  },
+  {
+   "slot": "trinket1",
+   "id": 282513,
+   "name": "Sliver of Resonating Echoes",
+   "ilvl": 386,
+   "stats": {
+    "intellect": 291
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "8562674"
+  },
+  {
+   "slot": "trinket2",
+   "id": 282514,
+   "name": "Harbinger's Eclipsing Onyx",
+   "ilvl": 386,
+   "stats": {
+    "mastery_rating": 174
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "8562665"
+  },
+  {
+   "slot": "main_hand",
+   "id": 282544,
+   "name": "Schism, the Disquieting Whisper",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 84,
+    "haste_rating": 37,
+    "intellect": 891,
+    "stamina": 3543
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 8689,
+    "name": "Rite of The Hashey",
+    "stats": ""
+   },
+   "icon": "8221060"
+  },
+  {
+   "slot": "off_hand",
+   "id": 282542,
+   "name": "Echoes of Midnight",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 56,
+    "intellect": 470,
+    "mastery_rating": 66,
+    "stamina": 3543
+   },
+   "set": 2137,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "inv_12_dh_void_ability_soulfragments"
+  }
+ ],
+ "icons": {
+  "240983": "inv_12_profession_jewelcrafting_epic_gem_cut_green",
+  "281865": "8283598",
+  "240898": "inv_12_profession_jewelcrafting_rare_gem_cut_fire_purple",
+  "282502": "inv_10_dungeonjewelry_titan_necklace_1_color1",
+  "281863": "8283591",
+  "281860": "8283595",
+  "281868": "8283600",
+  "282434": "8023239",
+  "281866": "8283597",
+  "281862": "8283592",
+  "282436": "8283599",
+  "282440": "8063293",
+  "240908": "inv_12_profession_jewelcrafting_rare_gem_cut_void_red",
+  "282499": "inv_12_jewelry_voidelf_ring_black",
+  "285241": "inv_10_dungeonjewelry_explorer_ring_1_color4",
+  "282513": "8562674",
+  "282514": "8562665",
+  "282544": "8221060",
+  "282542": "inv_12_dh_void_ability_soulfragments"
+ }
+}

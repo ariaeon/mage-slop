@@ -16,15 +16,20 @@ SimC's default Frost priority with a few changes.
 - Ray of Frost only when Frozen Orb is more than 11s away.
 
 ## Policy observations
-- ST: Freezing is the whole game. The policy wastes half as much Freezing at the cap (24 vs 51 stacks per fight) and turns it into ~6 more Ice Lances.
-- ST: it casts ~7 fewer Flurries per fight and Frostbolts at low Freezing instead. As an APL rule (save Flurry charges) this lost 0.1–0.5% every way it was tried.
-- ST: Ice Lance from about 6 Freezing (5 during Splinterstorm, 8 without Permafrost Lances). Same DPS as a flat 6.
-- ST: Ray of Frost at low Freezing (~3) and lined up with Bloodlust. Noise as a rule.
-- Fingers of Frost Ice Lances always shatter at full stacks and consume no Freezing.
-- AoE: the gain is Ice Lance cleave. The policy's cleave hits a target with no Freezing half as often (7 vs 15 per fight), because it Flurries at low Freezing instead of Lancing.
+Policies retrained on SimC with the 12.2 Frost tier set (Frozen Orb → Void Bolt → Void Comet, which shatters Freezing on every target hit).
+
+- ST: holds a single Fingers of Frost and casts Frostbolt until Thermal Void is up or Freezing is 12+. A Fingers Lance during Thermal Void shatters 12 stacks for free. As an APL rule: noise.
+- ST: still ~5 fewer Flurries per fight than our APL (26 vs 30.5), Frostbolt instead. Saving Flurry charges as a rule loses 0.1–0.3%.
+- AoE: keeps Freezing near the cap for Void Comet. Ice Lance without Fingers mostly from ~14 Freezing (12 when Orb is close), otherwise Frostbolt or Flurry. Freezing overflow 108 vs our 22, but +6,300 DPS from Comet shatters and bigger Lance cleave shatters.
 - AoE: Ray of Frost goes out between Orbs, not right before one.
-- AoE: hard-cast Glacial Spike (5 Icicles) before Ice Lance below ~13 Freezing. Noise as a rule.
+- Fingers of Frost Lances always shatter at full stacks and spend no Freezing.
 
 ## Still missing
-- ST (~1.3%): the policy fits in more Ice Lances by casting fewer Flurries, but no simple Flurry rule copies it.
-- AoE (~1.8%): the policy accepts more Freezing overflow (71 vs 44) for more Lance shatters. Brain Freeze timing, Thermal Void and hard-cast Spike rules were noise or worse.
+- ST (~1.9%): spread over many small things, none of which works as a rule. Over 40 logged fights each, the policy:
+  - casts ~5 fewer plain Flurries (8 vs 13), mostly in the few seconds before Frozen Orb;
+  - Frostbolts at higher Freezing (8 vs 5) while holding a Fingers of Frost;
+  - spends Thermal Void with a Fingers Lance more often (only 2 Thermal Void Lances without Fingers vs 5);
+  - wastes ~3 fewer Fingers procs (gained at 2 stacks, mostly from Orb, Glacial Spike and Orb bolts).
+
+  Tried as rules: Flurry only near Orb or at 2 charges, waiting with Thermal Void for 14 Freezing, Lancing 2 Fingers before Orb, Orb only below 2 Fingers, Ray only without Fingers. All within noise (±0.15%).
+- AoE (~2.4%): "keep Freezing high for Void Comet". Raising our AoE Lance threshold to 10–18, with or without matching Flurry/Frostbolt rules, lost 0.1–1.9% every time.

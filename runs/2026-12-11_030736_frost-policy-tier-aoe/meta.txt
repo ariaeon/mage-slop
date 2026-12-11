@@ -1,0 +1,6 @@
+label:   frost-policy-tier-aoe
+profile: specs/mage_frost/spellslinger/profile.simc
+options: iterations=10000 target_error=0.1 threads=10 optimal_raid=1 external_buffs.pool= policy=ppo/run_fr_5t300/policy_final_frozen_r299.txt desired_targets=5 max_time=300 vary_combat_length=0
+simc:    simc-ppo/engine/simc
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71371 PTR (hotfix 2026-12-10/71371)
+DPS=1335582.5215975689 DPS-Error=1315.9952813517184/0.10% DPS-Range=123702.70407677477/9.26%

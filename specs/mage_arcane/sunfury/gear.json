@@ -1,0 +1,399 @@
+{
+ "profile": "profile.simc",
+ "generated": "2026-12-11 14:14",
+ "sets": {
+  "2121": 5
+ },
+ "player": {
+  "race": "void_elf",
+  "level": 90,
+  "specialization": "Arcane Mage",
+  "potion": "lights_potential_2",
+  "flask": "flask_of_the_blood_knights_2",
+  "food": "silvermoon_parade",
+  "augmentation": "void_touched_augment_rune",
+  "temporary_enchant": "main_hand:thalassian_phoenix_oil_2"
+ },
+ "items": [
+  {
+   "slot": "head",
+   "id": 281865,
+   "name": "Fury's Smoldering Hood",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 77,
+    "haste_rating": 166,
+    "intellect": 306,
+    "stamina": 7086
+   },
+   "set": 2121,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240983,
+     "name": "Indecipherable Eversong Diamond",
+     "color": "#e8f4ff",
+     "icon": "inv_12_profession_jewelcrafting_epic_gem_cut_green"
+    }
+   ],
+   "gem_stats": "+32 StrAgiInt",
+   "enchant": {
+    "id": 7961,
+    "name": "Empowered Hex of Leeching",
+    "stats": "+55 Leech"
+   },
+   "icon": "8283598"
+  },
+  {
+   "slot": "neck",
+   "id": 282500,
+   "name": "Singing Crystal Torque",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 416,
+    "stamina": 3986,
+    "versatility_rating": 108
+   },
+   "set": null,
+   "bonus": "12904/13668/13987",
+   "gems": [
+    {
+     "id": 240894,
+     "name": "Flawless Versatile Peridot",
+     "color": "#6ee7a8",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_frost_green"
+    },
+    {
+     "id": 240894,
+     "name": "Flawless Versatile Peridot",
+     "color": "#6ee7a8",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_frost_green"
+    }
+   ],
+   "gem_stats": "+16 Haste, +7 Vers, +16 Haste, +7 Vers",
+   "enchant": null,
+   "icon": "inv_11_0_ventureco_necklace02_color2"
+  },
+  {
+   "slot": "shoulders",
+   "id": 281863,
+   "name": "Fury's Vengeful Breath",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 124,
+    "intellect": 230,
+    "mastery_rating": 58,
+    "stamina": 5315
+   },
+   "set": 2121,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 8031,
+    "name": "Silvermoons Mending",
+    "stats": "+166 Leech"
+   },
+   "icon": "8283591"
+  },
+  {
+   "slot": "back",
+   "id": 282504,
+   "name": "Forgewatcher's Grand Shawl",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 92,
+    "haste_rating": 45,
+    "stamina": 3986,
+    "stragiint": 172
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "8470114"
+  },
+  {
+   "slot": "chest",
+   "id": 281868,
+   "name": "Fury's Scalewoven Robes",
+   "ilvl": 386,
+   "stats": {
+    "haste_rating": 158,
+    "intellect": 306,
+    "mastery_rating": 85,
+    "stamina": 7086
+   },
+   "set": 2121,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 7987,
+    "name": "Mark of The Worldsoul",
+    "stats": "+50 StrAgiInt"
+   },
+   "icon": "8283600"
+  },
+  {
+   "slot": "wrists",
+   "id": 282434,
+   "name": "Radiant Batfur Wristwraps",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 44,
+    "haste_rating": 93,
+    "intellect": 172,
+    "stamina": 3986
+   },
+   "set": null,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240894,
+     "name": "Flawless Versatile Peridot",
+     "color": "#6ee7a8",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_frost_green"
+    }
+   ],
+   "gem_stats": "+16 Haste, +7 Vers",
+   "enchant": null,
+   "icon": "8023239"
+  },
+  {
+   "slot": "hands",
+   "id": 281866,
+   "name": "Fury's Virtuosic Spellbinders",
+   "ilvl": 386,
+   "stats": {
+    "haste_rating": 60,
+    "intellect": 230,
+    "mastery_rating": 122,
+    "stamina": 5315
+   },
+   "set": 2121,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "8283597"
+  },
+  {
+   "slot": "waist",
+   "id": 282435,
+   "name": "Clasp of Lightbound Fervor",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 58,
+    "haste_rating": 124,
+    "intellect": 230,
+    "stamina": 5315
+   },
+   "set": null,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240894,
+     "name": "Flawless Versatile Peridot",
+     "color": "#6ee7a8",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_frost_green"
+    }
+   ],
+   "gem_stats": "+16 Haste, +7 Vers",
+   "enchant": null,
+   "icon": "8023236"
+  },
+  {
+   "slot": "legs",
+   "id": 281864,
+   "name": "Fury's Plated Trousers",
+   "ilvl": 386,
+   "stats": {
+    "haste_rating": 168,
+    "intellect": 306,
+    "stamina": 7086,
+    "versatility_rating": 75
+   },
+   "set": 2121,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 7937,
+    "name": "Arcanoweave Spellthread",
+    "stats": "+41 Int, +4% Mana"
+   },
+   "icon": "8283599"
+  },
+  {
+   "slot": "feet",
+   "id": 281867,
+   "name": "Fury's Blazeforged Boots",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 118,
+    "haste_rating": 64,
+    "intellect": 230,
+    "stamina": 5315
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 7993,
+    "name": "Shaladrassils Roots",
+    "stats": "+28 Leech, +232 Sta"
+   },
+   "icon": "8283593"
+  },
+  {
+   "slot": "finger1",
+   "id": 282497,
+   "name": "Band of Scheming Whispers",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 94,
+    "haste_rating": 429,
+    "stamina": 3986
+   },
+   "set": null,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240916,
+     "name": "Flawless Quick Lapis",
+     "color": "#5aa9ff",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_nature_blue"
+    }
+   ],
+   "gem_stats": "+16 Vers, +7 Haste",
+   "enchant": {
+    "id": 7967,
+    "name": "Eyes of The Eagle",
+    "stats": ""
+   },
+   "icon": "inv_112_raidtrinkets_ring02_etherealribbonorrunestyle_gold"
+  },
+  {
+   "slot": "finger2",
+   "id": 282498,
+   "name": "Singularity Shredder's Signet",
+   "ilvl": 386,
+   "stats": {
+    "haste_rating": 76,
+    "mastery_rating": 448,
+    "stamina": 3986
+   },
+   "set": null,
+   "bonus": "12904/13668",
+   "gems": [
+    {
+     "id": 240894,
+     "name": "Flawless Versatile Peridot",
+     "color": "#6ee7a8",
+     "icon": "inv_12_profession_jewelcrafting_rare_gem_cut_frost_green"
+    }
+   ],
+   "gem_stats": "+16 Haste, +7 Vers",
+   "enchant": {
+    "id": 7967,
+    "name": "Eyes of The Eagle",
+    "stats": ""
+   },
+   "icon": "inv_12_jewelry_devouringhost_ring_dark"
+  },
+  {
+   "slot": "trinket1",
+   "id": 282513,
+   "name": "Sliver of Resonating Echoes",
+   "ilvl": 386,
+   "stats": {
+    "intellect": 291
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "8562674"
+  },
+  {
+   "slot": "trinket2",
+   "id": 282514,
+   "name": "Harbinger's Eclipsing Onyx",
+   "ilvl": 386,
+   "stats": {
+    "mastery_rating": 174
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "8562665"
+  },
+  {
+   "slot": "main_hand",
+   "id": 282544,
+   "name": "Schism, the Disquieting Whisper",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 84,
+    "haste_rating": 37,
+    "intellect": 891,
+    "stamina": 3543
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": {
+    "id": 8689,
+    "name": "Rite of The Hashey",
+    "stats": ""
+   },
+   "icon": "8221060"
+  },
+  {
+   "slot": "off_hand",
+   "id": 282521,
+   "name": "Censer of Cosmic Miasma",
+   "ilvl": 386,
+   "stats": {
+    "crit_rating": 82,
+    "haste_rating": 39,
+    "intellect": 470,
+    "stamina": 3543
+   },
+   "set": null,
+   "bonus": "12904",
+   "gems": [],
+   "gem_stats": "",
+   "enchant": null,
+   "icon": "8221074"
+  }
+ ],
+ "icons": {
+  "240983": "inv_12_profession_jewelcrafting_epic_gem_cut_green",
+  "281865": "8283598",
+  "240894": "inv_12_profession_jewelcrafting_rare_gem_cut_frost_green",
+  "282500": "inv_11_0_ventureco_necklace02_color2",
+  "281863": "8283591",
+  "282504": "8470114",
+  "281868": "8283600",
+  "282434": "8023239",
+  "281866": "8283597",
+  "282435": "8023236",
+  "281864": "8283599",
+  "281867": "8283593",
+  "240916": "inv_12_profession_jewelcrafting_rare_gem_cut_nature_blue",
+  "282497": "inv_112_raidtrinkets_ring02_etherealribbonorrunestyle_gold",
+  "282498": "inv_12_jewelry_devouringhost_ring_dark",
+  "282513": "8562674",
+  "282514": "8562665",
+  "282544": "8221060",
+  "282521": "8221074"
+ }
+}
